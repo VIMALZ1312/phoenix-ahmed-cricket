@@ -89,9 +89,8 @@ def main():
                 # best guess: side with more yet-to-bat
                 if yp>=ya: ph+=d
                 else: ah+=d
-        wk.append(dict(seq=0,match=m['seq'],date=m['dt'].strftime('%Y-%m-%d'),result=m['r'],bowl=m['b'],shield=m['sh'],total=m['sc'],team_outs=m['wk'],ph_outs=ph,ah_outs=ah))
-    wk.reverse()
-    for i,r in enumerate(wk): r['seq']=i+1
+        wk.append(dict(seq=0,match=m['seq'],date=m['dt'].strftime('%Y-%m-%d'),result=1 if m['r']=='W' else 0,bowl=m['b'],shield=m['sh'],total=m['sc'],team_outs=m['wk'],ph_outs=ph,ah_outs=ah))
+    for i,r in enumerate(wk): r['seq']=i+1  # oldest first
     json.dump(wk,open('data/out/wickets.json','w'))
     bad=[(r['match'],r['team_outs'],r['ph_outs']+r['ah_outs']) for r in wk if r['team_outs']!=r['ph_outs']+r['ah_outs']]
     # topscores last 20 finished
