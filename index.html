@@ -28,6 +28,8 @@ body{margin:0;background:var(--color-bg);padding:calc(12px + env(safe-area-inset
 .lm-z .bw{display:block;height:12px;margin:2px 0;background:var(--cds-chart-grid);border-radius:3px;overflow:hidden}.lm-z .bw i{display:block;height:100%}
 .lm-z .t{color:var(--color-fg-muted)}
 @media(max-width:520px){.lm-z{grid-template-columns:92px 1fr}}
+.lm-maps{display:grid;grid-template-columns:1fr 1fr;gap:var(--cds-gap-md)}.lm-map svg{width:100%;height:auto;display:block}
+@media(max-width:520px){.lm-maps{grid-template-columns:1fr}}
 </style></head><body>
 <script>window.d3={utcParse:function(){return function(t){var m=/^(\d+)-(\d+)-(\d+)/.exec(t||'');return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null}},utcFormat:function(f){var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return function(d){if(!d)return '';return f.replace('%d',('0'+d.getUTCDate()).slice(-2)).replace('%b',M[d.getUTCMonth()]).replace('%y',String(d.getUTCFullYear()).slice(-2))}}};</script>
 <script>
@@ -219,12 +221,31 @@ dash.draw('lm',function(el){
  el.appendChild(mk('p','sub','By bowler type'));
  el.appendChild(tbl(['Batter','Bowler type','Runs','Balls','SR','4s'],K('style').map(function(r){return [r.player,r.style,r.runs,r.balls,sr(r.runs,r.balls),r.fours]})));
  el.appendChild(mk('h3',null,'Where the runs went'));
- el.appendChild(mk('p','sub','From the ball-by-ball shot angle. The off side is on the right as the bowler sees it. Misses are not counted. Teal is Phoenix, indigo is Ahmed.'));
+ el.appendChild(mk('p','sub','From the ball-by-ball shot angle. Seen from above with the bowler at the top. The off side is on the right. Misses are not counted.'));
  var z=K('zone'),mx=Math.max.apply(null,z.map(function(r){return r.runs}).concat([1]));
- var labs=[];z.forEach(function(r){if(labs.indexOf(r.label)<0)labs.push(r.label)});
- labs.forEach(function(lb){var row=mk('div','lm-z');row.appendChild(mk('span',null,lb));var c=mk('span');
-  ['Phoenix','Ahmed'].forEach(function(pl){var r=z.filter(function(x){return x.label===lb&&x.player===pl})[0];if(!r)return;var w=mk('span','bw');var i=mk('i');i.style.width=Math.max(1,100*r.runs/mx)+'%';i.style.background=pl==='Phoenix'?'#14867a':'#4f46e5';w.appendChild(i);c.appendChild(w);c.appendChild(mk('span','t',pl+' '+r.runs+' ('+r.balls+' balls, '+r.fours+' fours)'))});
-  row.appendChild(c);el.appendChild(row)});
+ var NS='http://www.w3.org/2000/svg';
+ function se(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
+ var E=[[0,30],[30,90],[90,180],[180,270],[270,330],[330,360]];
+ function pt(cx,cy,r,deg){var t=deg*Math.PI/180;return [cx+r*Math.sin(t),cy-r*Math.cos(t)]}
+ var wrap=mk('div','lm-maps');
+ [['Phoenix','#14867a'],['Ahmed','#4f46e5']].forEach(function(pp){
+  var box=mk('div','lm-map');box.appendChild(mk('p','sub',pp[0]+' · '+z.filter(function(r){return r.player===pp[0]}).reduce(function(s,r){return s+r.runs},0)+' runs from shots'));
+  var svg=se('svg',{viewBox:'0 0 240 250',role:'img','aria-label':pp[0]+' runs by direction'}),cx=120,cy=130,R=104;
+  svg.appendChild(se('circle',{cx:cx,cy:cy,r:R,fill:'#e9f3e0',stroke:'#9bb98a','stroke-width':2}));
+  E.forEach(function(ed,i){var r=z.filter(function(x){return x.zone===i&&x.player===pp[0]})[0];if(!r)return;
+   var a=pt(cx,cy,R,ed[0]),b=pt(cx,cy,R,ed[1]),large=(ed[1]-ed[0])>180?1:0;
+   svg.appendChild(se('path',{d:'M'+cx+','+cy+' L'+a[0].toFixed(1)+','+a[1].toFixed(1)+' A'+R+','+R+' 0 '+large+' 1 '+b[0].toFixed(1)+','+b[1].toFixed(1)+' Z',fill:pp[1],'fill-opacity':(0.12+0.78*r.runs/mx).toFixed(2),stroke:'#fff','stroke-width':1.5}));
+   var m=(ed[0]+ed[1])/2,w=ed[1]-ed[0],rad=w<40?0.8:0.62,p=pt(cx,cy,R*rad,m);
+   var dark=r.runs/mx>0.45;
+   var t=se('text',{x:p[0].toFixed(1),y:(p[1]+4).toFixed(1),'text-anchor':'middle','font-size':w<40?12:15,'font-weight':'700',fill:dark?'#fff':'#1b2a1b'});t.textContent=r.runs;svg.appendChild(t);
+   if(w>=40){var t2=se('text',{x:p[0].toFixed(1),y:(p[1]+17).toFixed(1),'text-anchor':'middle','font-size':9,fill:dark?'#fff':'#3a4a3a'});t2.textContent=r.balls+' balls · '+r.fours+'×4';svg.appendChild(t2)}
+  });
+  svg.appendChild(se('rect',{x:cx-5,y:cy-24,width:10,height:48,rx:2,fill:'#d9c28a',stroke:'#fff','stroke-width':1}));
+  svg.appendChild(se('circle',{cx:cx,cy:cy+18,r:3.5,fill:'#222'}));
+  [['Bowler',cx,12,'middle'],['Off side →',236,246,'end'],['← Leg side',4,246,'start']].forEach(function(l){var t=se('text',{x:l[1],y:l[2],'text-anchor':l[3],'font-size':9,fill:'#5b6b5b'});t.textContent=l[0];svg.appendChild(t)});
+  box.appendChild(svg);wrap.appendChild(box)});
+ el.appendChild(wrap);
+ var key=mk('p','sub','Zones: straight to long-off (top right), cover, point to third man, fine leg, square leg to midwicket, long-on (top left). Darker means more runs. Numbers are runs; the small line is balls and fours.');el.appendChild(key);
  el.appendChild(mk('p','sub','This tab always shows the most recent match that was pulled in.'));
 });
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='cx-win'){state.win=e.target.value;dash.draw('val')}});
