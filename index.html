@@ -235,7 +235,7 @@ function monthName(k){var p=k.split('-');return ['Jan','Feb','Mar','Apr','May','
 dash.draw('wk',function(el){
  var g=dash.data('wickets');el.replaceChildren();
  if(g.status!=='ok'){el.textContent='—';return}
- var n=+state.wk,rs=g.data.slice(-n).reverse();
+ var n=+state.wk,rs=g.data.slice().sort(function(a,b){return a.match-b.match}).slice(-n).reverse();
  var pp=d3.utcParse('%Y-%m-%d'),pf=d3.utcFormat('%d %b');
  var tp=0,ta=0,all=0,wins=0;rs.forEach(function(r){tp+=r.ph_outs;ta+=r.ah_outs;if(r.team_outs>=10)all++;if(r.result===1)wins++});
  var sum=document.createElement('p');sum.className='cx-sum';
