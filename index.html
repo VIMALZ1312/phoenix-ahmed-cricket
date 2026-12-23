@@ -80,7 +80,7 @@ window.dash={_dr:{},colors:['#1f4e79','#14867a','#4f46e5','#b7791f'],
 <p>Together you have played <b data-draw="val" data-fmt="int" data-source="stats" data-field="matches" data-where="id=all">—</b> matches: <b data-draw="val" data-fmt="int" data-source="stats" data-field="wins" data-where="id=all">—</b> won and <b data-draw="val" data-fmt="int" data-source="stats" data-field="losses" data-where="id=all">—</b> lost, a win rate of <b data-draw="val" data-fmt="pct" data-source="stats" data-field="win_pct" data-where="id=all">—</b>.</p>
 <div class="cx-top">
 <label>Show <select class="dash-select" id="cx-win" aria-label="Period"><option value="all">All matches</option><option value="last100">Last 100</option><option value="last30">Last 30</option><option value="last10">Last 10</option></select></label>
-<button class="cx-btn" id="cx-refresh" type="button">↻ Refresh</button>
+<button class="cx-btn" id="cx-refresh" type="button">↻ Refresh</button> <button class="cx-btn" id="cx-hard" type="button">⟳ Hard refresh</button>
 </div>
 <p class="cx-msg" id="cx-msg" hidden>This page holds a snapshot of the matches up to 22 Dec 2026. New matches are added when it is re-published.</p>
 
@@ -199,6 +199,7 @@ dash.draw('hs',function(el){
   el.appendChild(row)});
  el.appendChild(info);
 });
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cx-hard');if(!b)return;b.textContent='Reloading…';var go=function(){var u=location.href.split('?')[0].split('#')[0];location.replace(u+'?v='+Date.now())};try{var p=[];if(window.caches&&caches.keys)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(go,go)}catch(err){go()}});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='cx-wk'){state.wk=e.target.value;dash.draw('wk')}});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#cx-refresh');if(!b)return;['stats','form','top','wickets','topscores'].forEach(function(i){dash.refresh(i)});var m=document.getElementById('cx-msg');if(m)m.hidden=false});
 dash.draw('asof',function(el){var r=row('all');el.textContent=r&&r.asof?new Date(r.asof).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'}):'—'});
