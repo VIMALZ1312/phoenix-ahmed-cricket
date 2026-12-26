@@ -12,7 +12,7 @@ body{background:none;color:#fff}
 .sheet,.ticket,.score,.count,.knock,.chip,#dock,input,select,textarea,button{color:var(--ink)}
 button.go,.opt .tick,.ans{color:#fff}button.danger{color:var(--bad)}button.text{color:inherit}
 /* words that sit straight on the sky get a soft dark edge, so passing snow never hides them */
-.page>.row>h1,.page>p,.meta,.sky h1,.sky .sub,.flock figcaption,.scores h1,.podium figcaption,.rest,.mid,.top,.q,#saved,form label{text-shadow:0 1px 3px #050d24,0 0 14px #050d24}
+.page>.row>h1,.page>p,.meta,.sky h1,.sky .sub,.flock figcaption,.scores h1,.podium figcaption,.intro,.topic,.mid,.top,.q,#saved,form label{text-shadow:0 1px 3px #050d24,0 0 14px #050d24}
 .sheet label,.knock,.mid button:not(.text),.chip,.mid .ans{text-shadow:none}
 #saved.warn{color:#ffc9c2}
 .page{padding-top:clamp(46px,5vw,64px)}
@@ -41,3 +41,5 @@ form .err{color:#ffc9c2}.sheet .err,.sheet form .err{color:var(--bad)}
 .gate .sheet .err{color:var(--bad)}
 main#app:not(:has(.page,.gate,.lobby,.stage,.scores,.podium)){padding-top:max(38px,calc(env(safe-area-inset-top) + 22px))}
 @media(max-width:760px){.ask{padding:12px 14px;border-radius:16px}.count{width:72px;height:72px}body.play #app{padding-top:36px}}
+.event{color:#ffd98a}.sky h1.event{font-size:calc(var(--u)*4.5)}.mid .event{font-size:22px;font-weight:800;line-height:1.2;text-wrap:balance}
+@media(max-width:760px){.sky h1.event{font-size:30px}}

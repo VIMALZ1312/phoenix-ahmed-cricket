@@ -64,7 +64,7 @@
     if (!st && me && !joining) return ['find', mid(`<div class="sway">${kite(0, 74)}</div><h1>Finding your game</h1><p>This can take a few seconds. If the TV is off, it carries on when the TV is back.</p><button class="text" id="other">Join a different game</button>`)];
     if (!st) {
       const c = hashCode();
-      return ['join' + c, mid(`<div class="sway">${kite(0, 74)}</div><h1>Join the quiz</h1>
+      return ['join' + c, mid(`<div class="sway">${kite(0, 74)}</div><p class="event">${EVENT}</p><h1>Join the quiz</h1>
         <form id="f" novalidate autocomplete="off">
           <label>Game code<input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" value="${c}"></label>
           <label>Your name<input id="name" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" value="${esc(name)}"></label>
@@ -77,10 +77,10 @@
       elsewhere: `<h1>Open on another screen</h1><p>You joined with this name in another tab. Carry on there, or bring it back here.</p>`,
       left: `<h1>You left the game</h1>`,
     }[st.why] || `<h1>That's the end of the game</h1><p>Thanks for playing!</p>`) .replace('</div>', `<button class="go" id="again">${st.why === 'elsewhere' ? 'Play here instead' : 'Back to the start'}</button></div>`)];
-    if (!st.in) return ['wait', mid(`<div class="sway">${kite(st.no, 84)}</div><h1>Hi ${esc(st.n)}</h1><p>Waiting for your host to let you in. Keep this page open.</p><button class="text" id="leave">Cancel</button>`)];
+    if (!st.in) return ['wait', mid(`<div class="sway">${kite(st.no, 84)}</div><p class="event">${EVENT}</p><h1>Hi ${esc(st.n)}</h1><p>Waiting for your host to let you in. Keep this page open.</p><button class="text" id="leave">Cancel</button>`)];
     const k = st.phase + st.qi;
-    if (st.phase === 'lobby') return [k, mid(`<div class="sway">${kite(st.no, 110)}</div><h1>You're in, ${esc(st.n)}</h1><p>Look for your kite on the TV. The quiz starts soon.</p><button class="text" id="leave">Leave the game</button>`)];
-    if (st.phase === 'ready') return [k, head() + mid(`<p>Question ${st.qi + 1} of ${st.total}</p><h1>Get ready</h1><p>Read the question on the TV.</p>${st.img ? `<img hidden alt="" src="maps/${esc(st.img)}.svg">` : ''}`)];
+    if (st.phase === 'lobby') return [k, mid(`<div class="sway">${kite(st.no, 110)}</div><p class="event">${EVENT}</p><h1>You're in, ${esc(st.n)}</h1><p>Look for your kite on the TV. The quiz starts soon.</p><button class="text" id="leave">Leave the game</button>`)];
+    if (st.phase === 'ready') return [k, head() + mid(`${st.qi ? '' : `<p class="event">${EVENT}</p>`}<p>Question ${st.qi + 1} of ${st.total}</p><h1>Get ready</h1><p>Read the question on the TV.</p>${st.img ? `<img hidden alt="" src="maps/${esc(st.img)}.svg">` : ''}`)];
     if (st.phase === 'question') return [k, `${head()}<div class="bar"><i id="bar"></i></div><h2 class="q" dir="auto">${esc(st.q)}</h2>${st.img ? `<img class="pic" alt="Map for this question" src="maps/${esc(st.img)}.svg">` : ''}<div class="opts" id="opts">${st.opts.map((o, i) => `<button class="ans a${i}" data-i="${i}">${mark(i)}<b>${LETTER[i]}</b><span dir="auto">${esc(o)}</span></button>`).join('')}</div><p class="top" style="justify-content:center;min-height:2.4em" id="note"></p>`];
     if (st.phase === 'reveal' || st.phase === 'board') {
       const r = st.res, pts = r ? r.base + r.bonus : 0;

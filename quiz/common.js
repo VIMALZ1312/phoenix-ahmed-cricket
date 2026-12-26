@@ -2,6 +2,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const EVENT = 'Ohio Grand Christmas Meet Quiz time';   // the title shown when any quiz opens
 const LETTER = ['A', 'B', 'C', 'D'], SHAPE = ['bird', 'fish', 'star', 'sun'];
 const PATHS = [
   'M2 9c5-3 8-2 10 2 2-4 5-5 10-2-4 1-6 3-7 7l-3 5-3-5C8 12 6 10 2 9z',

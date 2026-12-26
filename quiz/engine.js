@@ -2,7 +2,7 @@
 // step there, and picks up where it was after a refresh.
 'use strict';
 const MAX_PLAYERS = 100, MAX_WAITING = 60, MAX_QUIZZES = 200;
-const READY_MS = 4500, GRACE_MS = 1200, BLIP_MS = 6000, STALE_MS = 8500;
+const READY_MS = 4500, INTRO_MS = 4000, GRACE_MS = 1200, BLIP_MS = 6000, STALE_MS = 8500;
 const IDLE_MS = 3 * 3600e3, WINDOW_MS = 10 * 60e3;
 const LIMIT = { code: 40 };
 const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
@@ -243,7 +243,7 @@ class QuizRoom {
   }
   async ready(i) {
     const g = this.game;
-    Object.assign(g, { phase: 'ready', qi: i, end: Date.now() + READY_MS });
+    Object.assign(g, { phase: 'ready', qi: i, end: Date.now() + READY_MS + (i ? 0 : INTRO_MS) });
     for (const p of Object.values(g.players)) p.res = null;
     await this.save(); this.all();
   }

@@ -111,16 +111,17 @@
   const pic = (q) => (q.img ? `<img class="pic" src="maps/${esc(q.img)}.svg" alt="Map for this question">` : '');
   function stage() {
     const q = g.q;
-    if (g.phase === 'lobby') return `<div class="lobby"><div class="ticket">${qr(joinUrl())}<p>Point your phone's camera here, or go to</p><p class="url">${esc(shown)}</p><p>and type this code</p><p class="code">${g.code.slice(0, 3)} ${g.code.slice(3)}</p></div><div class="sky"><h1 dir="auto">${esc(g.title)}</h1><p class="sub" id="sub"></p><div class="flock" id="flock"></div><div id="knock"></div></div></div>`;
-    if (g.phase === 'ready') return `<div class="stage"><p class="meta">Question ${g.qi + 1} of ${g.total}</p><div class="ask" style="margin-top:.6em"><h1 dir="auto" class="${long(q.q, 90)}">${esc(q.q)}</h1></div>${q.img ? `<div class="alone">${pic(q)}</div>` : ''}</div>`;
+    if (g.phase === 'lobby') return `<div class="lobby"><div class="ticket">${qr(joinUrl())}<p>Point your phone's camera here, or go to</p><p class="url">${esc(shown)}</p><p>and type this code</p><p class="code">${g.code.slice(0, 3)} ${g.code.slice(3)}</p></div><div class="sky"><h1 class="event">${EVENT}</h1><h2 class="topic" dir="auto">${esc(g.title)}</h2><p class="sub" id="sub"></p><div class="flock" id="flock"></div><div id="knock"></div></div></div>`;
+    if (g.phase === 'ready') return `${g.qi ? '' : `<div class="intro" id="intro"><h1 class="event">${EVENT}</h1><h2 dir="auto">${esc(g.title)}</h2></div>`}<div class="stage"><p class="meta">Question ${g.qi + 1} of ${g.total}</p><div class="ask" style="margin-top:.6em"><h1 dir="auto" class="${long(q.q, 90)}">${esc(q.q)}</h1></div>${q.img ? `<div class="alone">${pic(q)}</div>` : ''}</div>`;
     if (g.phase === 'question' || g.phase === 'reveal') {
       const show = g.phase === 'reveal';
       return `<p class="meta"><span>Question ${g.qi + 1} of ${g.total}</span><span id="got"></span></p><div class="stage"><div class="ask"><h1 dir="auto" class="${long(q.q, 90)}">${esc(q.q)}</h1>${show ? '' : '<div class="count" id="count" role="timer"></div>'}</div>
         ${q.img ? `<div class="split">${pic(q)}` : ''}<div class="grid">${q.opts.map((o, i) => `<div class="ans a${i}${long(o, 34)}${show ? (q.ok.includes(i) ? ' yes' : ' no') : ''}">${mark(i)}<b>${LETTER[i]}</b><span dir="auto">${esc(o)}</span>${show ? `<b class="tally" aria-label="${plural(q.tally[i], 'answer')}">${q.tally[i]}</b>` : ''}</div>`).join('')}</div>${q.img ? '</div>' : ''}</div>`;
     }
     if (g.phase === 'board') return `<div class="scores"><h1>Scores after question ${g.done}</h1>${g.players.slice(0, 5).map((p) => `<div class="score"><span>${p.r}</span>${kite(p.no)}<span class="nm">${esc(p.n)}</span><span class="up">${p.up ? '+' + p.up.toLocaleString() : ''}</span><span>${p.s.toLocaleString()}</span></div>`).join('')}</div>`;
-    const top = g.players.slice(0, 3), rest = g.players.slice(3, 8);
-    return `<div class="podium">${top.map((p, i) => `<figure class="p${i + 1}"><div class="sway">${kite(p.no, 120)}</div><figcaption>${p.r}. ${esc(p.n)}<small>${p.s.toLocaleString()} points</small></figcaption></figure>`).join('')}</div><p class="rest">${rest.map((p) => `${p.r}. ${esc(p.n)} ${p.s.toLocaleString()}`).join(' &nbsp; ')}</p>`;
+    const top = g.players.slice(0, 3), rest = g.players.slice(3), n = rest.length;
+    return `<p class="meta"><span>Final results</span><span dir="auto">${esc(g.title)}</span></p><div class="podium${n > 30 ? ' low' : ''}">${top.map((p, i) => `<figure class="p${i + 1} r${p.r}"><div class="up"><div class="sway">${kite(p.no, 120)}</div><figcaption><span dir="auto">${esc(p.n)}</span><small>${p.s.toLocaleString()} points</small></figcaption></div><div class="step" aria-label="${ord(p.r)} place">${p.r}</div></figure>`).join('')}</div>
+      ${n ? `<ol class="rest${n > 30 ? ' many' : n > 12 ? ' some' : ''}">${rest.map((p) => `<li><b>${p.r}</b><span dir="auto">${esc(p.n)}</span><i>${p.s.toLocaleString()}</i></li>`).join('')}</ol>` : ''}`;
   }
   const NEXT = () => ({ lobby: 'Start the quiz', ready: '', question: 'Show the answer', reveal: g.qi + 1 >= g.total ? 'Show the winners' : 'Show the scores', board: 'Next question', podium: 'Finish and close' })[g.phase];
   const cheer = (n) => { if (n && g?.phase === 'podium') { window.scene?.burst(120); setTimeout(cheer, 1500, n - 1); } };
@@ -133,7 +134,7 @@
     }
     mode(true);
     const key = g.phase + g.qi + g.code;
-    if (key !== drawn) { drawn = key; app.innerHTML = stage(); scrollTo(0, 0); seenTick = 0; if (g.phase === 'reveal') window.scene?.burst(90); if (g.phase === 'podium') cheer(5); }
+    if (key !== drawn) { drawn = key; app.innerHTML = stage(); scrollTo(0, 0); seenTick = 0; if (g.phase === 'reveal') window.scene?.burst(90); if ($('intro')) { window.scene?.burst(120); setTimeout(() => $('intro')?.remove(), INTRO_MS - 300); } if (g.phase === 'podium') cheer(5); }
     if (g.phase === 'lobby') {
       $('flock').innerHTML = flock(); $('flock').classList.toggle('many', g.players.length > 24);
       $('knock').innerHTML = knock();
