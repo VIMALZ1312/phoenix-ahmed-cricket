@@ -19,3 +19,9 @@ form .go{min-height:58px;font-size:22px}
 .right{display:grid;gap:8px;width:100%}.right .ans{display:flex;gap:12px;align-items:center;border-radius:14px;padding:10px 14px;text-align:left;font-weight:800;overflow-wrap:anywhere}
 @media(orientation:landscape) and (max-height:520px){#app{max-width:none}.opts{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(56px,1fr)}.mid{gap:8px}}
 .pic{width:100%;height:clamp(120px,27vh,260px);object-fit:cover;border-radius:16px;display:block;margin-bottom:12px;background:#a9dcf2}.pic~.opts{grid-auto-rows:minmax(56px,1fr)}@media(orientation:landscape) and (max-height:520px){.pic{height:38vh;object-fit:contain}}
+/* While a question is up, everything fits the phone's screen: the map gives way first, so no answer sits below the edge. */
+body.asking #app{height:100%;height:100dvh;min-height:0;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+body.asking .pic{object-fit:contain;flex:0 1 27vh;height:auto;min-height:84px;margin-bottom:10px}
+body.asking .opts,body.asking .pic~.opts{flex:1 0 auto;grid-auto-rows:minmax(min-content,1fr);gap:clamp(6px,1.5vh,12px)}body.asking .opts .ans{min-height:46px;padding-block:6px}
+body.asking #note{min-height:1.7em;line-height:1.3}
+@media(max-height:620px){body.asking .bar{margin:6px 0}body.asking .q{font-size:19px;margin:2px 0 8px}body.asking .opts .ans{font-size:17px;border-radius:14px}}
