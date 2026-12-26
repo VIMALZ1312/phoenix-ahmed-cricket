@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kite Quiz</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://public.cloud.shiftr.io wss://test.mosquitto.org:8081 wss://mqtt.eclipseprojects.io; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#060f2b">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="common.css?v=1798254543">
+<link rel="stylesheet" href="play.css?v=1798254543">
+<link rel="stylesheet" href="scene.css?v=1798254543">
+</head>
+<body>
+<main id="app"></main>
+<p class="net" id="net" role="status" hidden>Reconnecting…</p>
+<p class="sr" id="say" aria-live="polite"></p>
+<script src="scene.js?v=1798254543"></script>
+<script src="common.js?v=1798254543"></script>
+<script src="net.js?v=1798254543"></script>
+<script src="play.js?v=1798254543"></script>
+</body>
+</html>
