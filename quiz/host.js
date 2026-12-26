@@ -23,7 +23,7 @@
   let hub = null;
   function begin() {
     signed = true; drawn = 'load'; app.innerHTML = '';
-    hub = new Hub((n) => net(n > 0 || !g));
+    hub = new Hub((n) => { net(n > 0 || !g); if (g && showPeople) draw(); });
     link = new QuizRoom(hub).open(got);
     navigator.storage?.persist?.();
   }
@@ -144,7 +144,7 @@
     if (showPeople) people.innerHTML = `<div class="row"><h2 class="grow">People</h2><button data-do="people">Close</button></div>
       <label class="tog">Let people in without asking me<input type="checkbox" data-set="auto"${g.auto ? ' checked' : ''}></label>
       <label class="tog">Lock the game to new players<input type="checkbox" data-set="lock"${g.locked ? ' checked' : ''}></label>
-      <button data-do="code">Make a new code</button>${knock()}
+      <p id="relays">Connected through ${hub.relays.up} of ${hub.relays.list.length} relay services. One is enough.</p><button data-do="code">Make a new code</button>${knock()}
       <div>${g.players.map((p) => `<div class="who"><b class="${p.on ? '' : 'off'}">${esc(p.n)}${p.on ? '' : ' (away)'}</b><button class="danger" data-do="remove" data-id="${p.id}" data-n="${esc(p.n)}">Remove</button></div>`).join('') || '<p>No players yet.</p>'}</div>`;
     tick();
   }

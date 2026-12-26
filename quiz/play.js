@@ -7,7 +7,7 @@
   let name = store.get('kq.name') || '';
 
   function connect() {
-    const code = me?.code || joining?.code;
+    const code = me?.code || joining?.code || hashCode();
     if (link && !link.dead) { if (link.code === code) return; link.stop(); }
     const mine = link = new PhoneLink({ code, print: !me?.pin && hashCode() === code ? hash()[2] : '', pin: me?.pin }, {
       open() { if (joining) { me = { ...me, pin: mine.pin }; store.set('kq.me', me); mine.send({ t: 'join', ...joining }); } else if (me) mine.send({ t: 'resume', token: me.token }); },
@@ -15,11 +15,11 @@
       shut() { if (mine === link) { st = { t: 'gone', why: 'elsewhere' }; draw(); } },
       // Nobody answers to this code. For a new code that means it's wrong; for a game
       // we were in, the TV may only be offline, so keep trying for a while.
-      none(ms) { if (mine !== link) return; if (!me && !joining) mine.stop(); else if (joining) { mine.stop(); me = null; store.set('kq.me', null); got({ t: 'no', why: 'code' }); } else if (me && ms > (st ? 180000 : 20000)) { mine.stop(); got({ t: 'gone', why: 'ended' }); } else net(false); },
+      none(ms) { if (mine !== link) return; if (!me && !joining) mine.stop(); else if (joining) { mine.stop(); me = null; store.set('kq.me', null); got({ t: 'no', why: 'code' }); } else if (me && ms > 180000) { mine.stop(); got({ t: 'gone', why: 'ended' }); } else net(false); },
     });
   }
   let netTimer = 0;
-  function net(ok) { if (ok) { clearTimeout(netTimer); netTimer = 0; $('net').hidden = true; } else netTimer ||= setTimeout(() => { $('net').hidden = false; }, 700); }
+  function net(ok) { if (ok || (!me && !joining)) { clearTimeout(netTimer); netTimer = 0; $('net').hidden = true; } else netTimer ||= setTimeout(() => { $('net').hidden = false; }, 700); }
 
   function got(m) {
     if (m.t === 'hi') { joining = null; return; }
@@ -60,6 +60,7 @@
   const mid = (h) => `<div class="mid">${h}</div>`;
   const head = () => `<div class="top"><span>${esc(st.n)}</span><span class="chip">${st.s.toLocaleString()}</span></div>`;
   function view() {
+    if (!st && me && !joining) return ['find', mid(`<div class="sway">${kite(0, 74)}</div><h1>Finding your game</h1><p>This can take a few seconds. If the TV is off, it carries on when the TV is back.</p><button class="text" id="other">Join a different game</button>`)];
     if (!st) {
       const c = hashCode();
       return ['join' + c, mid(`<div class="sway">${kite(0, 74)}</div><h1>Join the quiz</h1>
@@ -109,6 +110,7 @@
       if (link && !link.dead && link.code === code && link.up) { me.pin = link.pin; store.set('kq.me', me); link.send({ t: 'join', ...joining }); } else connect();
     });
     $('again')?.addEventListener('click', () => { const here = st.why === 'elsewhere'; st = null; err = ''; if (here) { me = store.get('kq.me'); } else history.replaceState(null, '', location.pathname); draw(); if (me) connect(); });
+    $('other')?.addEventListener('click', () => { link?.stop(); me = null; store.set('kq.me', null); history.replaceState(null, '', location.pathname); net(true); draw(); });
     $('leave')?.addEventListener('click', () => link.send({ t: 'leave' }));
     $('opts')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); });
     const f = $('f') && (hashCode() ? $('name') : $('code')); if (f && !f.value && matchMedia?.('(hover:hover)').matches) f.focus();
@@ -123,5 +125,5 @@
   addEventListener('hashchange', () => { if (!st) draw(); });
   // A fresh QR code beats an old ticket for a different game.
   if (me && hashCode() && me.code && me.code !== hashCode()) { me = null; store.set('kq.me', null); }
-  draw(); if (me) connect();
+  draw(); if (me || hashCode()) connect();
 }

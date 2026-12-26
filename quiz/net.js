@@ -11,7 +11,6 @@ const RELAYS = window.KQ_RELAYS || [
   { u: 'wss://test.mosquitto.org:8081/mqtt' },
   { u: 'wss://mqtt.eclipseprojects.io/mqtt' },
 ];
-const TR = (...a) => { try { if (parent !== window && parent.KQT) parent.KQT.push([Math.round(performance.timeOrigin + performance.now()) % 1e6, location.search.slice(0, 6) || 'TV', ...a].join(' ')); } catch {} }; //TRACE
 const utf = new TextEncoder(), unutf = new TextDecoder();
 const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -150,12 +149,10 @@ class PhoneLink {
       Object.assign(this, { cid, key, pub, pin: o.p, fresh: true, up: true, heard: Date.now(), beatAt: Date.now() }); let chain = Promise.resolve();
       this.pipe?.stop(); const pipe = this.pipe = new Pipe((f) => this.frame(f), (d) => { if (pipe === this.pipe) this.deliver(d); });
       this.relays.sub(this.room + '/c/' + cid, (m) => { chain = chain.then(async () => { let f; try { f = await unseal(key, 'h', m.d); } catch { return; } if (pipe !== this.pipe || this.dead) return; this.heard = Date.now(); this.quietSince = Date.now(); if (f.r) return this.lost(); this.fresh = false; this.asking = 0; this.cb.state(true); pipe.got(f); }); });
-      TR('open', cid.slice(0, 4)); //TRACE
       this.cb.open();
     } catch { /* a malformed beacon is ignored */ } finally { this.joining = false; }
   }
-  deliver(d) { TR('deliver', this.cid.slice(0, 4), typeof d === 'string' ? d.slice(0, 40) : JSON.stringify(d)); //TRACE
-    if (typeof d === 'string') this.cb.msg(JSON.parse(d)); else if (d?.x) { this.stop(); this.cb.shut(d.x); } }
+  deliver(d) { if (typeof d === 'string') this.cb.msg(JSON.parse(d)); else if (d?.x) { this.stop(); this.cb.shut(d.x); } }
   frame(f) { const { key, cid, pub, room } = this; if (this.fresh) f.s = 1; this.queue = (this.queue || Promise.resolve()).then(async () => { this.relays.pub(room + '/h', { c: cid, p: pub, d: await seal(key, 'p', f) }); }).catch(() => {}); }
   tick() {
     const now = Date.now(); if (this.dead) return;
@@ -165,8 +162,7 @@ class PhoneLink {
     if (now - this.since > 8000 && this.room) { this.since = now; this.cb.none(now - this.quietSince); }
   }
   beat() { this.beatAt = Date.now(); this.frame({ m: this.pipe.out.slice(0, 16), a: this.pipe.seen, h: 1 }); }
-  lost() { if (!this.up) return; TR('lost', this.cid.slice(0, 4), new Error().stack.split('\n')[2]); //TRACE
-    this.up = false; this.asking = 0; this.since = Date.now(); this.pipe.stop(); this.cb.state(false); this.ask(); }
+  lost() { if (!this.up) return; this.up = false; this.asking = 0; this.since = Date.now(); this.pipe.stop(); this.cb.state(false); this.ask(); }
   go() { if (this.dead) return; if (this.up) { if (!this.asking && Date.now() - this.heard > 1500) { this.asking = Date.now(); this.beat(); } } else this.ask(); }
   send(o) { if (!this.up) return false; this.pipe.send(JSON.stringify(o)); return true; }
   stop() { if (this.dead) return; this.dead = true; this.up = false; clearInterval(this.timer); for (const e of ['online', 'pageshow', 'focus']) removeEventListener(e, this.wake); document.removeEventListener('visibilitychange', this.wake); removeEventListener('pagehide', this.bye);
@@ -207,17 +203,13 @@ class Hub {
     const w = { peer, cid, readyState: 0, beat: Date.now(), att: { r: 'new', ip: cid, at: Date.now() }, chain: Promise.resolve(), out: Promise.resolve(), key: this.priv.then((k) => pairKey(k, peer, cid)) };
     w.key.catch(() => {});
     w.tx = (f) => { w.out = w.out.then(async () => this.relays.pub(room + '/c/' + cid, { d: await seal(await w.key, 'h', f) })).catch(() => {}); };
-    TR('sock', cid.slice(0, 4)); //TRACE
-    w.pipe = new Pipe(w.tx, (d) => { TR('rx', cid.slice(0, 4), String(d).slice(0, 24), w.readyState); //TRACE
-      if (typeof d === 'string') this.engine.run(() => this.engine.webSocketMessage(w, d)); });
+    w.pipe = new Pipe(w.tx, (d) => { if (typeof d === 'string') this.engine.run(() => this.engine.webSocketMessage(w, d)); });
     w.send = (s) => { if (w.readyState === 1) w.pipe.send(s); };
-    w.close = (code) => { TR('close', cid.slice(0, 4), code); //TRACE
-      if (w.readyState !== 1) return; w.pipe.send({ x: code }); w.readyState = 2; setTimeout(() => { if (this.socks.get(cid) === w) this.socks.delete(cid); w.pipe.stop(); }, 5000); };
+    w.close = (code) => { if (w.readyState !== 1) return; w.pipe.send({ x: code }); w.readyState = 2; setTimeout(() => { if (this.socks.get(cid) === w) this.socks.delete(cid); w.pipe.stop(); }, 5000); };
     w.serializeAttachment = (a) => { w.att = JSON.parse(JSON.stringify(a)); }; w.deserializeAttachment = () => ({ ...w.att });
     return w;
   }
-  end(w) { TR('end', w.cid.slice(0, 4)); //TRACE
-    if (this.socks.get(w.cid) === w) this.socks.delete(w.cid); w.pipe.stop(); if (w.readyState === 1) { w.readyState = 3; this.engine.run(() => this.engine.webSocketClose(w)); } }
+  end(w) { if (this.socks.get(w.cid) === w) this.socks.delete(w.cid); w.pipe.stop(); if (w.readyState === 1) { w.readyState = 3; this.engine.run(() => this.engine.webSocketClose(w)); } }
   tick() {
     const now = Date.now();
     for (const w of this.socks.values()) { if (w.readyState) w.pipe.tick(); if (now - w.beat > 14500) this.end(w); }
