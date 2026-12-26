@@ -8,6 +8,7 @@
   const until = async (f, what, ms = 30000) => { const t = now(); for (;;) { let v; try { v = f(); } catch {} if (v) return v; if (now() - t > ms) throw new Error('timed out: ' + what); await sleep(20); } };
   const mid = (a) => { a = [...a].sort((x, y) => x - y); return a.length ? `middle ${Math.round(a[a.length >> 1])} ms, slowest ${Math.round(a.at(-1))} ms` : 'none'; };
   addEventListener('error', (e) => say('PAGE ERROR ' + e.message));
+  window.KQT = [];
   try {
     // each relay on its own
     const conf = RELAYS.splice(0);
@@ -44,5 +45,5 @@
     T('[data-do=end]').click(); await Promise.all(ps.map((f) => until(() => /You won|You finished/.test(txt(f)), 'final place'))); say('ended early: every phone shows its place');
     if (!/stay/.test(location.search)) { T('#next').click(); await Promise.all(ps.map((f) => until(() => /end of the game/.test(txt(f)), 'closed'))); }
     say('ALL PASSED');
-  } catch (e) { say('FAILED ' + e.message); }
+  } catch (e) { say('FAILED ' + e.message + '\n' + KQT.filter((x) => / (TV|\?as=[12]) /.test(x + ' ')).slice(-90).join('\n')); }
 })();
