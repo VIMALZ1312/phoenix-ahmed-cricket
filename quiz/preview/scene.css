@@ -13,7 +13,7 @@ body{background:none;color:#fff}
 button.go,.opt .tick,.ans{color:#fff}button.danger{color:var(--bad)}button.text{color:inherit}
 /* words that sit straight on the sky get a soft dark edge, so passing snow never hides them */
 .page>.row>h1,.page>p,.meta,.sky h1,.sky .sub,.flock figcaption,.scores h1,.podium figcaption,.rest,.mid,.top,.q,#saved,form label{text-shadow:0 1px 3px #050d24,0 0 14px #050d24}
-.sheet label,.knock,.mid button:not(.text),.mid .chip,.mid .ans{text-shadow:none}
+.sheet label,.knock,.mid button:not(.text),.chip,.mid .ans{text-shadow:none}
 #saved.warn{color:#ffc9c2}
 .page{padding-top:clamp(46px,5vw,64px)}
 .sheet,.ticket,.score,.count,.knock{box-shadow:0 12px 34px #040b2059}
@@ -29,7 +29,8 @@ body.play #app{padding-top:calc(var(--u)*3.1)}
 .ask{background:#081838c7;border:1px solid #9cc4ff33;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1) calc(var(--u)*1.8)}
 .count{width:calc(var(--u)*9.6);height:calc(var(--u)*9.6)}
 .grid .ans,.split .pic,.alone .pic{box-shadow:0 10px 28px #040b2059}
-#dock{box-shadow:0 -8px 30px #040b2066}
+/* answers that are out stay solid, so the sky never shows through them */
+.grid .no,.opts .off,.opts button.off:disabled{opacity:1;filter:brightness(.5) saturate(.7)}
 
 /* phones */
 .net{background:#fffdf6;color:var(--ink)}
