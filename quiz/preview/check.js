@@ -43,10 +43,10 @@
         for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768]]) { tvf.style.width = w + 'px'; tvf.style.height = h + 'px'; for (const q of list) for (const reveal of [0, 1]) {
           const h1 = T('.ask h1'), a = TT('.grid .ans'); h1.textContent = q.q; h1.className = long(q.q, 90).trim(); a.forEach((e, j) => { e.className = 'ans a' + j + long(q.opts[j], 34); e.querySelector('span').textContent = q.opts[j]; e.querySelector('.tally')?.remove(); if (reveal) e.insertAdjacentHTML('beforeend', '<b class="tally">12</b>'); });
           const bad = a.some(over) || a.some((e) => { const r = e.getBoundingClientRect(), t = e.querySelector('span').getBoundingClientRect(); return t.top < r.top || t.bottom > r.bottom + 1 || t.right > r.right; }) || a.at(-1).getBoundingClientRect().bottom > T('#dock').getBoundingClientRect().top || T('.ask').getBoundingClientRect().bottom > a[0].getBoundingClientRect().top || over(T('#app')); if (bad) seen.push(`TV ${w}x${h} ${q.at}`); } TT('.tally').forEach((e) => e.remove()); }
-        for (const [w, h] of [[430, 780], [390, 660], [375, 550], [360, 600], [320, 480]]) { ph.style.width = w + 'px'; ph.style.height = h + 'px'; for (const q of list) {
+        for (const [w, h] of [[430, 780], [390, 660], [390, 560], [375, 550], [360, 600], [320, 480]]) { ph.style.width = w + 'px'; ph.style.height = h + 'px'; for (const q of list) {
           D(ph, '.q').textContent = q.q; const a = [...ph.contentDocument.querySelectorAll('#opts .ans')]; a.forEach((e, j) => { e.querySelector('span').textContent = q.opts[j]; }); const doc = ph.contentDocument.documentElement;
-          if (a.some(over) || doc.scrollWidth > w) seen.push(`phone ${w}x${h} ${q.at}`); if (doc.scrollHeight > h) { scroll++; if (h > 520) seen.push(`phone ${w}x${h} needs a scroll: ${q.at}`); } } }
-        say(`fit: ${list.length} questions in 4 TV sizes and 5 phone sizes; ${seen.length} problems; ${scroll} need a small scroll on some phone; ${seen.slice(0, 40).join(' | ')}`); say('STOPPED fit'); await new Promise(() => {});
+          if (a.some(over) || doc.scrollWidth > w) seen.push(`phone ${w}x${h} ${q.at}`); if (doc.scrollHeight > h) { scroll++; seen.push(`phone ${w}x${h} needs a scroll: ${q.at}`); } } }
+        say(`fit: ${list.length} questions in 4 TV sizes and 6 phone sizes; ${seen.length} problems; ${scroll} need a small scroll on some phone; ${seen.slice(0, 40).join(' | ')}`); say('STOPPED fit'); await new Promise(() => {});
       }
       if (n === 1) await stop('question');
       if (/hold/.test(location.search) && n === 1) { say('HOLDING'); await sleep(9000); }
