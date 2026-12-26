@@ -15,7 +15,7 @@ const KITE = [['#e4572e', '#ffd166'], ['#2349a8', '#8fe0d0'], ['#7b2d6b', '#ff9e
 function kite(no, size = 56) {
   const [a, b] = KITE[no % KITE.length], v = Math.floor(no / KITE.length) % 3;
   const inner = [`<path d="M30 2L56 34 30 34z" fill="${b}"/><path d="M4 34L30 34 30 78z" fill="${b}"/>`, `<path d="M4 34L56 34 30 78z" fill="${b}"/>`, `<path d="M30 14L46 34 30 60 14 34z" fill="${b}"/>`][v];
-  return `<svg class="kite" width="${size}" height="${(size * 1.7).toFixed(1)}" viewBox="0 0 60 102" aria-hidden="true"><path d="M30 78c-9 6 8 9 0 14s4 7-2 10" fill="none" stroke="#10263b" stroke-width="2"/><path d="M30 2L56 34 30 78 4 34z" fill="${a}"/>${inner}<path d="M30 2L56 34 30 78z" fill="#10263b" opacity=".12"/><path d="M30 86l-9-4v9zM30 86l9-4v9z" fill="${a}"/></svg>`;
+  return `<svg class="kite" width="${size}" height="${(size * 1.7).toFixed(1)}" viewBox="0 0 60 102" aria-hidden="true"><path d="M30 78c-9 6 8 9 0 14s4 7-2 10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 2L56 34 30 78 4 34z" fill="${a}"/>${inner}<path d="M30 2L56 34 30 78z" fill="#10263b" opacity=".12"/><path d="M30 86l-9-4v9zM30 86l9-4v9z" fill="${a}"/></svg>`;
 }
 const ord = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
 

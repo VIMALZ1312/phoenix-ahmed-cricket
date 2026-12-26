@@ -123,6 +123,7 @@
     return `<div class="podium">${top.map((p, i) => `<figure class="p${i + 1}"><div class="sway">${kite(p.no, 120)}</div><figcaption>${p.r}. ${esc(p.n)}<small>${p.s.toLocaleString()} points</small></figcaption></figure>`).join('')}</div><p class="rest">${rest.map((p) => `${p.r}. ${esc(p.n)} ${p.s.toLocaleString()}`).join(' &nbsp; ')}</p>`;
   }
   const NEXT = () => ({ lobby: 'Start the quiz', ready: '', question: 'Show the answer', reveal: g.qi + 1 >= g.total ? 'Show the winners' : 'Show the scores', board: 'Next question', podium: 'Finish and close' })[g.phase];
+  const cheer = (n) => { if (n && g?.phase === 'podium') { window.scene?.burst(120); setTimeout(cheer, 1500, n - 1); } };
   function draw(force) {
     if (!signed) return;
     if (!g) {
@@ -132,7 +133,7 @@
     }
     mode(true);
     const key = g.phase + g.qi + g.code;
-    if (key !== drawn) { drawn = key; app.innerHTML = stage(); scrollTo(0, 0); seenTick = 0; }
+    if (key !== drawn) { drawn = key; app.innerHTML = stage(); scrollTo(0, 0); seenTick = 0; if (g.phase === 'reveal') window.scene?.burst(90); if (g.phase === 'podium') cheer(5); }
     if (g.phase === 'lobby') {
       $('flock').innerHTML = flock(); $('flock').classList.toggle('many', g.players.length > 24);
       $('knock').innerHTML = knock();
