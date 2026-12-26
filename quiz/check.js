@@ -1,0 +1,48 @@
+// A temporary self-test for the live site: the real host page and real player pages,
+// talking over the real public relays, all inside one real browser.
+'use strict';
+(async () => {
+  const N = +(/n=(\d+)/.exec(location.search) || [])[1] || 20, out = document.getElementById('out'), lines = [];
+  const say = (t) => { lines.push(t); out.textContent = lines.join('\n'); };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => performance.now();
+  const until = async (f, what, ms = 30000) => { const t = now(); for (;;) { let v; try { v = f(); } catch {} if (v) return v; if (now() - t > ms) throw new Error('timed out: ' + what); await sleep(20); } };
+  const mid = (a) => { a = [...a].sort((x, y) => x - y); return a.length ? `middle ${Math.round(a[a.length >> 1])} ms, slowest ${Math.round(a.at(-1))} ms` : 'none'; };
+  addEventListener('error', (e) => say('PAGE ERROR ' + e.message));
+  try {
+    // each relay on its own
+    const conf = RELAYS.splice(0);
+    await Promise.all(conf.map(async (c) => {
+      RELAYS.push(c); const t = now(), r = new Relays(); RELAYS.length = 0; const name = new URL(c.u).hostname;
+      try { await until(() => r.up, 'connect', 12000); } catch { say(`RELAY ${name}: could not connect`); return r.stop(); }
+      const up = now() - t, topic = 'kiteq/check/' + rnd(8), back = []; r.sub(topic, (o) => back.push(now() - o.t)); await sleep(1200);
+      for (let i = 0; i < 20; i++) { r.pub(topic, { t: now() }); await sleep(60); } await sleep(2500);
+      say(`RELAY ${name}: connected in ${Math.round(up)} ms, ${back.length} of 20 messages came back, ${mid(back)}`); r.stop();
+    }));
+    const tv = document.getElementById('tv'), T = (s) => tv.contentDocument.querySelector(s), TT = (s) => [...tv.contentDocument.querySelectorAll(s)];
+    tv.contentWindow.confirm = () => true;
+    await until(() => T('.list [data-do=open]') || T('.code'), 'host page'); if (!T('.code')) T('[data-do=open]').click();
+    const code = (await until(() => T('.code'), 'lobby')).textContent.replace(/\D/g, ''), print = await until(() => JSON.parse(localStorage.getItem('kqh.game')).key.f, 'key'); await sleep(2500);
+    const ps = []; for (let i = 0; i < N; i++) { const f = document.createElement('iframe'); f.title = 'Phone ' + (i + 1); f.src = `index.html?as=${i + 1}#${code}${i % 2 ? '.' + print : ''}`; document.getElementById('phones').append(f); ps.push(f); }
+    const D = (f, s) => f.contentDocument.querySelector(s), txt = (f) => D(f, '#app').textContent;
+    await Promise.all(ps.map((f) => until(() => D(f, '#f'), 'player page')));
+    const t0 = now(), ask = [];
+    await Promise.all(ps.map(async (f, i) => { D(f, '#name').value = 'Player ' + (i + 1); D(f, '#go').click(); await until(() => /Waiting for your host/.test(txt(f)), 'knock ' + (i + 1)); ask.push(now() - t0); }));
+    say(`${N} phones asked to join: ${mid(ask)}`);
+    await until(() => TT('.knock .names>span').length === N, 'all knocks on the TV'); const t1 = now(), inn = []; T('[data-do=all]').click();
+    await Promise.all(ps.map(async (f) => { await until(() => /You're in/.test(txt(f)), 'let in'); inn.push(now() - t1); })); say(`all let in: ${mid(inn)}`);
+    const Q = async (n, before) => {
+      const show = [], res = []; T('#next').click(); await until(() => T('#count'), 'TV question'); const a = now();
+      await Promise.all(ps.map(async (f) => { await until(() => D(f, '#opts'), 'phone question'); show.push(now() - a); }));
+      if (before) await before();
+      await Promise.all(ps.map(async (f, i) => { await sleep((i * 97) % 700); (await until(() => D(f, '#opts [data-i="1"]:not(:disabled)'), 'button')).click(); }));
+      const b = now(); await until(() => T('.yes'), 'reveal'); await Promise.all(ps.map(async (f) => { await until(() => /Correct|Not this time|Time's up/.test(txt(f)), 'result'); res.push(now() - b); }));
+      say(`question ${n}: reached phones ${mid(show)}; ${T('#got').textContent}; results ${mid(res)}`); T('#next').click(); await until(() => T('.score'), 'scores'); await sleep(500);
+    };
+    await Q(1); await Q(2);
+    await Q(3, async () => { ps[0].contentWindow.location.reload(); ps[1].contentWindow.location.reload(); tv.contentWindow.location.reload(); await sleep(800); await until(() => T('#count'), 'TV back'); tv.contentWindow.confirm = () => true; await Promise.all([ps[0], ps[1]].map((f) => until(() => D(f, '#opts'), 'phone back'))); say('TV and two phones refreshed mid-question: all came back'); });
+    await Q(4);
+    T('[data-do=end]').click(); await Promise.all(ps.map((f) => until(() => /You won|You finished/.test(txt(f)), 'final place'))); say('ended early: every phone shows its place');
+    if (!/stay/.test(location.search)) { T('#next').click(); await Promise.all(ps.map((f) => until(() => /end of the game/.test(txt(f)), 'closed'))); }
+    say('ALL PASSED');
+  } catch (e) { say('FAILED ' + e.message); }
+})();

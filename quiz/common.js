@@ -26,4 +26,5 @@ async function awake(on) {
   try { if (on && !lock && navigator.wakeLock && !document.hidden) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } else if (!on && lock) { lock.release(); lock = null; } } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (wantAwake) awake(true); });
-const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const AS = (/[?&]as=(\w+)/.exec(location.search) || [])[1] || '';   // ?as=2 is a separate player in the same browser, for trying things out
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k + AS)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k + AS) : localStorage.setItem(k + AS, JSON.stringify(v)); } catch {} } };
