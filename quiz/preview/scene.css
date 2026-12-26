@@ -1,0 +1,40 @@
+/* The winter night look. Loaded last, so it only recolours what sits straight on the sky. */
+html{background:#0a1a3c}
+body{background:none;color:#fff}
+#scene{position:fixed;inset:0;height:100vh;z-index:-1;overflow:hidden;background:linear-gradient(#060f2b,#0f2a57 42%,#235284 74%,#2d6192);pointer-events:none}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.aur{position:absolute;top:-22%;width:78%;height:74%;opacity:.5;mix-blend-mode:screen;will-change:transform;border-radius:50%}
+.aur.a{left:-12%;background:radial-gradient(closest-side,#2bd4a45e,#1f8fb03d 48%,#1f8fb000)}
+.aur.b{right:-14%;top:-8%;background:radial-gradient(closest-side,#5a7dff47,#7a4fd02e 50%,#7a4fd000)}
+@media(prefers-reduced-motion:no-preference){.aur.a{animation:aur 19s ease-in-out infinite alternate}.aur.b{animation:aur 27s ease-in-out infinite alternate-reverse}
+@keyframes aur{0%{transform:translate(-6%,-3%) rotate(-9deg) scale(1,.62)}50%{transform:translate(14%,4%) rotate(3deg) scale(1.25,.5)}100%{transform:translate(30%,-2%) rotate(-5deg) scale(.95,.72)}}}
+
+.sheet,.ticket,.score,.count,.knock,.chip,#dock,input,select,textarea,button{color:var(--ink)}
+button.go,.opt .tick,.ans{color:#fff}button.danger{color:var(--bad)}button.text{color:inherit}
+/* words that sit straight on the sky get a soft dark edge, so passing snow never hides them */
+.page>.row>h1,.page>p,.meta,.sky h1,.sky .sub,.flock figcaption,.scores h1,.podium figcaption,.rest,.mid,.top,.q,#saved,form label{text-shadow:0 1px 3px #050d24,0 0 14px #050d24}
+.sheet label,.knock,.mid button:not(.text),.mid .chip,.mid .ans{text-shadow:none}
+#saved.warn{color:#ffc9c2}
+.page{padding-top:clamp(46px,5vw,64px)}
+.sheet,.ticket,.score,.count,.knock{box-shadow:0 12px 34px #040b2059}
+/* snow that has settled on the cards */
+.ticket,.quiz,.gate .sheet{position:relative}
+.ticket::before,.quiz::before,.gate .sheet::before{content:"";position:absolute;left:10px;right:10px;top:-9px;height:20px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 20' preserveAspectRatio='none'%3E%3Cpath d='M0 12C8 5 22 5 38 6 70 1 98 3 130 4 168 0 200 4 236 3 276 0 312 5 342 4 368 3 390 5 400 12 392 17 384 13 374 14 362 21 352 13 338 14 318 20 306 13 288 14 262 19 250 13 226 14 208 21 194 13 174 14 146 19 136 13 112 14 92 20 80 13 60 14 42 19 34 13 22 14 12 17 5 16 0 12z' fill='%23fff'/%3E%3Cpath d='M0 12C5 16 12 17 22 14 34 13 42 19 60 14 80 13 92 20 112 14 136 13 146 19 174 14 194 13 208 21 226 14 250 13 262 19 288 14 306 13 318 20 338 14 352 13 362 21 374 14 384 13 392 17 400 12' fill='none' stroke='%23b8d0e8' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.list{gap:20px;margin-top:28px}
+
+/* the TV */
+body.play #app{padding-top:calc(var(--u)*3.1)}
+.ask{background:#081838c7;border:1px solid #9cc4ff33;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1) calc(var(--u)*1.8)}
+.count{width:calc(var(--u)*9.6);height:calc(var(--u)*9.6)}
+.grid .ans,.split .pic,.alone .pic{box-shadow:0 10px 28px #040b2059}
+#dock{box-shadow:0 -8px 30px #040b2066}
+
+/* phones */
+.net{background:#fffdf6;color:var(--ink)}
+.bar{background:#ffffff3d}.bar i{background:#ffd166}
+.opts .mine{outline-color:#fff}
+.good{color:#8cf0b2}.bad{color:#ffc0b8}.sheet .good,.score .good{color:var(--good)}
+form .err{color:#ffc9c2}.sheet .err,.sheet form .err{color:var(--bad)}
+.gate .sheet .err{color:var(--bad)}
+main#app:not(:has(.page,.gate,.lobby,.stage,.scores,.podium)){padding-top:max(38px,calc(env(safe-area-inset-top) + 22px))}
+@media(max-width:760px){.ask{padding:12px 14px;border-radius:16px}.count{width:72px;height:72px}body.play #app{padding-top:36px}}
