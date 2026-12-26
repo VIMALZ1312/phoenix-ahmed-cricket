@@ -3,6 +3,7 @@
 'use strict';
 (async () => {
   const N = +(/n=(\d+)/.exec(location.search) || [])[1] || 20, out = document.getElementById('out'), lines = [];
+  document.getElementById('tv').src = 'host.html?t=' + Date.now();
   const say = (t) => { lines.push(t); out.textContent = lines.join('\n'); };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => performance.now();
   const until = async (f, what, ms = 30000) => { const t = now(); for (;;) { let v; try { v = f(); } catch {} if (v) return v; if (now() - t > ms) throw new Error('timed out: ' + what); await sleep(20); } };
@@ -21,9 +22,9 @@
     }));
     const tv = document.getElementById('tv'), T = (s) => tv.contentDocument.querySelector(s), TT = (s) => [...tv.contentDocument.querySelectorAll(s)];
     tv.contentWindow.confirm = () => true;
-    await until(() => T('.list [data-do=open]') || T('.code'), 'host page'); if (!T('.code')) T('[data-do=open]').click();
+    await until(() => T('.list [data-do=open]') || T('#dock button'), 'host page'); if (T('#dock button')) { if (T('[data-do=end]')) T('[data-do=end]').click(); await sleep(400); if (T('[data-do=close]')) T('[data-do=close]').click(); await until(() => T('.list [data-do=open]'), 'old test game closed'); } if (!T('.code')) T('[data-do=open]').click();
     const code = (await until(() => T('.code'), 'lobby')).textContent.replace(/\D/g, ''), print = await until(() => JSON.parse(localStorage.getItem('kqh.game')).key.f, 'key'); await sleep(2500);
-    const ps = []; for (let i = 0; i < N; i++) { const f = document.createElement('iframe'); f.title = 'Phone ' + (i + 1); f.src = `index.html?as=${i + 1}#${code}${i % 2 ? '.' + print : ''}`; document.getElementById('phones').append(f); ps.push(f); }
+    const ps = []; for (let i = 0; i < N; i++) { const f = document.createElement('iframe'); f.title = 'Phone ' + (i + 1); f.src = `index.html?as=${i + 1}&t=${Date.now()}#${code}${i % 2 ? '.' + print : ''}`; document.getElementById('phones').append(f); ps.push(f); }
     const D = (f, s) => f.contentDocument.querySelector(s), txt = (f) => D(f, '#app').textContent;
     await Promise.all(ps.map((f) => until(() => D(f, '#f'), 'player page')));
     const t0 = now(), ask = [];
