@@ -2,6 +2,7 @@
 {
   const app = $('app');
   let me = store.get('kq.me');                    // {token, code}: lets a refresh walk straight back in
+  if (me && !(Date.now() - me.at < 4 * 3600e3)) { me = null; store.set('kq.me', null); }   // a ticket from an old party
   let st = null, link = null, err = '', busy = false, joining = null, endAt = 0, picked = null, wait = 0, drawn = '';
   const hash = () => /^#(\d{6})(?:\.([\w-]{10}))?$/.exec(location.hash) || [], hashCode = () => hash()[1] || '';
   let name = store.get('kq.name') || '';
@@ -106,7 +107,7 @@
       const code = $('code').value.replace(/\D/g, ''); name = $('name').value.trim();
       err = code.length !== 6 ? 'The code is the 6 numbers on the TV.' : !name ? 'Type your name first.' : wait > Date.now() ? err : '';
       if (err) return draw();
-      store.set('kq.name', name); busy = true; const k = rnd(24); joining = { code, name, k }; me = { token: k, code }; draw();
+      store.set('kq.name', name); busy = true; const k = rnd(24); joining = { code, name, k }; me = { token: k, code, at: Date.now() }; draw();
       if (link && !link.dead && link.code === code && link.up) { me.pin = link.pin; store.set('kq.me', me); link.send({ t: 'join', ...joining }); } else connect();
     });
     $('again')?.addEventListener('click', () => { const here = st.why === 'elsewhere'; st = null; err = ''; if (here) { me = store.get('kq.me'); } else history.replaceState(null, '', location.pathname); draw(); if (me) connect(); });
