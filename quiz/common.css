@@ -22,7 +22,7 @@ input,select,textarea{width:100%;min-height:48px;border:2px solid var(--line);bo
 .err{color:var(--bad);font-weight:800;min-height:1.4em}
 .ans{color:#fff}.a0{background:var(--c0)}.a1{background:var(--c1)}.a2{background:var(--c2)}.a3{background:var(--c3)}
 .mark{flex:none;width:1.5em;height:1.5em;fill:#fff}
-.net{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:8px 20px;font-weight:800;z-index:9;white-space:nowrap}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.net{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:8px 20px;font-weight:800;z-index:9;white-space:nowrap;margin:0}
+.sr{position:absolute;top:0;left:0;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .kite{display:block;overflow:visible}
 @media(prefers-reduced-motion:no-preference){.sway{animation:sway 4s ease-in-out infinite alternate;transform-origin:50% 0}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}}
