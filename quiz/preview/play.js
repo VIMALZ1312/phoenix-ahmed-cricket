@@ -93,7 +93,7 @@
   }
   function draw() {
     const [key, html] = view();
-    if (key !== drawn) { drawn = key; document.body.classList.toggle('ask', st?.phase === 'question' && !!st.in); app.innerHTML = html; scrollTo(0, 0); wire(); if ((st?.phase === 'reveal' && st.res?.ok) || (st?.phase === 'podium' && st.r === 1)) window.scene?.burst(100); }
+    if (key !== drawn) { drawn = key; document.body.classList.toggle('asking', st?.phase === 'question' && !!st.in); app.innerHTML = html; scrollTo(0, 0); wire(); if ((st?.phase === 'reveal' && st.res?.ok) || (st?.phase === 'podium' && st.r === 1)) window.scene?.burst(100); }
     if ($('err')) { $('err').textContent = wait > Date.now() ? `${err} Try again in ${Math.ceil((wait - Date.now()) / 60000)} min.` : err; $('go').disabled = busy; $('go').textContent = busy ? 'Asking…' : 'Ask to join'; }
     if (st?.phase === 'question') {
       for (const b of document.querySelectorAll('#opts button')) { const i = +b.dataset.i; b.disabled = picked !== null; b.classList.toggle('off', picked !== null && picked !== i); b.classList.toggle('mine', picked === i); }
