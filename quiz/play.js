@@ -80,8 +80,8 @@
     if (!st.in) return ['wait', mid(`<div class="sway">${kite(st.no, 84)}</div><h1>Hi ${esc(st.n)}</h1><p>Waiting for your host to let you in. Keep this page open.</p><button class="text" id="leave">Cancel</button>`)];
     const k = st.phase + st.qi;
     if (st.phase === 'lobby') return [k, mid(`<div class="sway">${kite(st.no, 110)}</div><h1>You're in, ${esc(st.n)}</h1><p>Look for your kite on the TV. The quiz starts soon.</p><button class="text" id="leave">Leave the game</button>`)];
-    if (st.phase === 'ready') return [k, head() + mid(`<p>Question ${st.qi + 1} of ${st.total}</p><h1>Get ready</h1><p>Read the question on the TV.</p>`)];
-    if (st.phase === 'question') return [k, `${head()}<div class="bar"><i id="bar"></i></div><h2 class="q" dir="auto">${esc(st.q)}</h2><div class="opts" id="opts">${st.opts.map((o, i) => `<button class="ans a${i}" data-i="${i}">${mark(i)}<b>${LETTER[i]}</b><span dir="auto">${esc(o)}</span></button>`).join('')}</div><p class="top" style="justify-content:center;min-height:2.4em" id="note"></p>`];
+    if (st.phase === 'ready') return [k, head() + mid(`<p>Question ${st.qi + 1} of ${st.total}</p><h1>Get ready</h1><p>Read the question on the TV.</p>${st.img ? `<img hidden alt="" src="maps/${esc(st.img)}.svg">` : ''}`)];
+    if (st.phase === 'question') return [k, `${head()}<div class="bar"><i id="bar"></i></div><h2 class="q" dir="auto">${esc(st.q)}</h2>${st.img ? `<img class="pic" alt="Map for this question" src="maps/${esc(st.img)}.svg">` : ''}<div class="opts" id="opts">${st.opts.map((o, i) => `<button class="ans a${i}" data-i="${i}">${mark(i)}<b>${LETTER[i]}</b><span dir="auto">${esc(o)}</span></button>`).join('')}</div><p class="top" style="justify-content:center;min-height:2.4em" id="note"></p>`];
     if (st.phase === 'reveal' || st.phase === 'board') {
       const r = st.res, pts = r ? r.base + r.bonus : 0;
       const verdict = !r ? '<h1>You joined mid-game</h1><p>You can answer from the next question.</p>'

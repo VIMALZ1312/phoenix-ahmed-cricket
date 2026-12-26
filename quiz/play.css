@@ -18,3 +18,4 @@ form .go{min-height:58px;font-size:22px}
 .chip{background:var(--paper);border-radius:99px;padding:6px 18px;font-weight:800}
 .right{display:grid;gap:8px;width:100%}.right .ans{display:flex;gap:12px;align-items:center;border-radius:14px;padding:10px 14px;text-align:left;font-weight:800;overflow-wrap:anywhere}
 @media(orientation:landscape) and (max-height:520px){#app{max-width:none}.opts{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(56px,1fr)}.mid{gap:8px}}
+.pic{width:100%;height:clamp(120px,27vh,260px);object-fit:cover;border-radius:16px;display:block;margin-bottom:12px;background:#a9dcf2}.pic~.opts{grid-auto-rows:minmax(56px,1fr)}@media(orientation:landscape) and (max-height:520px){.pic{height:38vh;object-fit:contain}}

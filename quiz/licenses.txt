@@ -125,3 +125,6 @@ var qrcode = function() {
    */
   var qrcode = function(typeNumber, errorCorrectionLevel) {
 
+
+
+Maps (maps/*.svg): drawn from Natural Earth country shapes, which are in the public domain (naturalearthdata.com).

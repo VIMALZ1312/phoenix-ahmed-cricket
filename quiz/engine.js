@@ -32,7 +32,7 @@ function cleanQuiz(z) {
     const opts = (Array.isArray(q?.opts) ? q.opts : []).slice(0, 4).map((o) => text(o, 90));
     while (opts.length < 2) opts.push('');
     const ok = [...new Set((Array.isArray(q?.ok) ? q.ok : []).filter((i) => Number.isInteger(i) && i >= 0 && i < opts.length))].sort();
-    return { q: text(q?.q, 220), opts, ok, t: [10, 20, 30, 60, 90].includes(q?.t) ? q.t : 20 };
+    return { q: text(q?.q, 220), opts, ok, t: [10, 20, 30, 60, 90].includes(q?.t) ? q.t : 20, ...(/^[a-z0-9]{2,20}$/.test(q?.img) ? { img: q.img } : {}) };
   });
   return { title: text(z?.title, 80) || 'Untitled quiz', qs };
 }
@@ -69,6 +69,9 @@ class QuizRoom {
       const s = this.ctx.storage;
       this.game = (await s.get('game')) || null;
       if (!(await s.get('seeded'))) await s.put({ seeded: 1, 'quiz:sample': { id: 'sample', ...SAMPLE, at: Date.now() } });
+      const had = (await s.get('library')) || [], now = Date.now(); let i = 0;
+      for (const z of LIBRARY) if (!had.includes(z.id)) { await s.put('quiz:' + z.id, { ...z, at: now + LIBRARY.length - i++ }); had.push(z.id); }
+      if (i) await s.put('library', had);
       if (this.game) { hub.sync(this.game); for (const p of Object.values(this.game.players)) p.off = Date.now(); await s.setAlarm(Date.now() + 50); }
     });
   }
@@ -352,7 +355,7 @@ class QuizRoom {
       players: this.order().map(([id, p]) => ({ id, n: p.n, no: p.no, s: p.s, r: rank[id], was: p.res?.was || 0, up: p.res ? p.res.base + p.res.bonus : 0, st: p.st, on: on.has(id), a: p.ans[g.qi] ? 1 : 0 })),
     };
     if (q && g.phase !== 'podium') {
-      o.q = { q: q.q, t: q.t, n: q.opts.length };
+      o.q = { q: q.q, t: q.t, n: q.opts.length, img: q.img };
       if (g.phase !== 'ready') o.q.opts = q.opts;
       if (shown) { o.q.ok = q.ok; o.q.tally = q.opts.map((_, i) => Object.values(g.players).filter((p) => p.in && p.ans[g.qi]?.[0] === i).length); }
     }
@@ -366,6 +369,7 @@ class QuizRoom {
     if (p.in) {
       Object.assign(o, { phase: g.phase, qi: g.qi, total: g.quiz.qs.length, s: p.s });
       const q = g.quiz.qs[g.qi], a = p.ans[g.qi];
+      if (g.phase === 'ready' || g.phase === 'question') o.img = q.img;
       if (g.phase === 'question') Object.assign(o, { q: q.q, opts: q.opts, left: Math.max(0, g.end - Date.now()), time: q.t * 1000, c: a ? a[0] : null });
       if (['reveal', 'board', 'podium'].includes(g.phase)) {
         o.r = (rank || this.ranks())[pid]; o.of = this.order().length;
