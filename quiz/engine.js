@@ -32,7 +32,7 @@ function cleanQuiz(z) {
     const opts = (Array.isArray(q?.opts) ? q.opts : []).slice(0, 4).map((o) => text(o, 90));
     while (opts.length < 2) opts.push('');
     const ok = [...new Set((Array.isArray(q?.ok) ? q.ok : []).filter((i) => Number.isInteger(i) && i >= 0 && i < opts.length))].sort();
-    return { q: text(q?.q, 220), opts, ok, t: [10, 20, 30, 60, 90].includes(q?.t) ? q.t : 20, ...(/^[a-z0-9]{2,20}$/.test(q?.img) ? { img: q.img } : {}) };
+    return { q: text(q?.q, 220), opts, ok, t: [10, 20, 30, 60, 90].includes(q?.t) ? q.t : 20, ...(/^[a-z0-9]{2,20}$/.test(q?.img) ? { img: q.img, ...(/^[a-z0-9]{2,20}$/.test(q?.full) ? { full: q.full } : {}) } : {}) };
   });
   return { title: text(z?.title, 80) || 'Untitled quiz', qs };
 }
@@ -355,7 +355,7 @@ class QuizRoom {
       players: this.order().map(([id, p]) => ({ id, n: p.n, no: p.no, s: p.s, r: rank[id], was: p.res?.was || 0, up: p.res ? p.res.base + p.res.bonus : 0, st: p.st, on: on.has(id), a: p.ans[g.qi] ? 1 : 0 })),
     };
     if (q && g.phase !== 'podium') {
-      o.q = { q: q.q, t: q.t, n: q.opts.length, img: q.img };
+      o.q = { q: q.q, t: q.t, n: q.opts.length, img: q.img, full: q.full };
       if (g.phase !== 'ready') o.q.opts = q.opts;
       if (shown) { o.q.ok = q.ok; o.q.tally = q.opts.map((_, i) => Object.values(g.players).filter((p) => p.in && p.ans[g.qi]?.[0] === i).length); }
     }

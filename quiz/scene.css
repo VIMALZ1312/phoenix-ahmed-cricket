@@ -43,3 +43,4 @@ main#app:not(:has(.page,.gate,.lobby,.stage,.scores,.podium)){padding-top:max(38
 @media(max-width:760px){.ask{padding:12px 14px;border-radius:16px}.count{width:72px;height:72px}body.play #app{padding-top:36px}}
 .event{color:#ffd98a}.sky h1.event{font-size:calc(var(--u)*4.5)}.mid .event{font-size:22px;font-weight:800;line-height:1.2;text-wrap:balance}
 @media(max-width:760px){.sky h1.event{font-size:30px}}
+.pic.flag,.split .pic.flag,.alone .pic.flag{background:#e6ecf2}.split .pic.flag{object-fit:contain}

@@ -108,7 +108,7 @@
   const knock = () => !g.waiting.length ? '' : `<div class="knock"><b class="grow">${plural(g.waiting.length, 'person').replace('persons', 'people')} waiting to come in</b><button class="go" data-do="all">Let everyone in</button><div class="names">${g.waiting.map((p) => `<span>${esc(p.n)}<button class="go" data-do="admit" data-id="${p.id}" aria-label="Let ${esc(p.n)} in">Let in</button><button data-do="remove" data-id="${p.id}" aria-label="Turn ${esc(p.n)} away">No</button></span>`).join('')}</div></div>`;
   const flock = () => g.players.length ? [...g.players].sort((a, b) => a.no - b.no).map((p) => `<figure${p.on ? '' : ' style="opacity:.45"'}>${kite(p.no)}<figcaption>${esc(p.n)}</figcaption></figure>`).join('') : '<p class="sub">Kites appear here as you let people in.</p>';
   const long = (s, n) => ([...s].length > n ? ' long' : '');
-  const pic = (q) => (q.img ? `<img class="pic" src="maps/${esc(q.img)}.svg" alt="Map for this question">` : '');
+  const pic = (q, show) => { const p = (show && q.full) || q.img; return p ? `<img class="${picCls(p)}" src="${picSrc(p)}" alt="Picture for this question">` : ''; };
   function stage() {
     const q = g.q;
     if (g.phase === 'lobby') return `<div class="lobby"><div class="ticket">${qr(joinUrl())}<p>Point your phone's camera here, or go to</p><p class="url">${esc(shown)}</p><p>and type this code</p><p class="code">${g.code.slice(0, 3)} ${g.code.slice(3)}</p></div><div class="sky"><h1 class="event">${EVENT}</h1><h2 class="topic" dir="auto">${esc(g.title)}</h2><p class="sub" id="sub"></p><div class="flock" id="flock"></div><div id="knock"></div></div></div>`;
@@ -116,7 +116,7 @@
     if (g.phase === 'question' || g.phase === 'reveal') {
       const show = g.phase === 'reveal';
       return `<p class="meta"><span>Question ${g.qi + 1} of ${g.total}</span><span id="got"></span></p><div class="stage"><div class="ask"><h1 dir="auto" class="${long(q.q, 90)}">${esc(q.q)}</h1>${show ? '' : '<div class="count" id="count" role="timer"></div>'}</div>
-        ${q.img ? `<div class="split">${pic(q)}` : ''}<div class="grid">${q.opts.map((o, i) => `<div class="ans a${i}${long(o, 34)}${show ? (q.ok.includes(i) ? ' yes' : ' no') : ''}">${mark(i)}<b>${LETTER[i]}</b><span dir="auto">${esc(o)}</span>${show ? `<b class="tally" aria-label="${plural(q.tally[i], 'answer')}">${q.tally[i]}</b>` : ''}</div>`).join('')}</div>${q.img ? '</div>' : ''}</div>`;
+        ${q.img ? `<div class="split">${pic(q, show)}` : ''}<div class="grid">${q.opts.map((o, i) => `<div class="ans a${i}${long(o, 34)}${show ? (q.ok.includes(i) ? ' yes' : ' no') : ''}">${mark(i)}<b>${LETTER[i]}</b><span dir="auto">${esc(o)}</span>${show ? `<b class="tally" aria-label="${plural(q.tally[i], 'answer')}">${q.tally[i]}</b>` : ''}</div>`).join('')}</div>${q.img ? '</div>' : ''}</div>`;
     }
     if (g.phase === 'board') return `<div class="scores"><h1>Scores after question ${g.done}</h1>${g.players.slice(0, 5).map((p) => `<div class="score"><span>${p.r}</span>${kite(p.no)}<span class="nm">${esc(p.n)}</span><span class="up">${p.up ? '+' + p.up.toLocaleString() : ''}</span><span>${p.s.toLocaleString()}</span></div>`).join('')}</div>`;
     const top = g.players.slice(0, 3), rest = g.players.slice(3), n = rest.length;
@@ -134,7 +134,7 @@
     }
     mode(true);
     const key = g.phase + g.qi + g.code;
-    if (key !== drawn) { drawn = key; app.innerHTML = stage(); scrollTo(0, 0); seenTick = 0; if (g.phase === 'reveal') window.scene?.burst(90); if ($('intro')) { window.scene?.burst(120); setTimeout(() => $('intro')?.remove(), INTRO_MS - 300); } if (g.phase === 'podium') cheer(5); }
+    if (key !== drawn) { drawn = key; app.innerHTML = stage(); scrollTo(0, 0); seenTick = 0; if (g.phase === 'question' && g.q.full) new Image().src = picSrc(g.q.full); if (g.phase === 'reveal') window.scene?.burst(90); if ($('intro')) { window.scene?.burst(120); setTimeout(() => $('intro')?.remove(), INTRO_MS - 300); } if (g.phase === 'podium') cheer(5); }
     if (g.phase === 'lobby') {
       $('flock').innerHTML = flock(); $('flock').classList.toggle('many', g.players.length > 24);
       $('knock').innerHTML = knock();
