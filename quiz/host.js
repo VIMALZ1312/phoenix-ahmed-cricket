@@ -74,9 +74,9 @@
       ${edit.qs.map((q, i) => `<section class="sheet qcard" data-q="${i}"><div class="qhead"><h3>Question ${i + 1}</h3><button data-do="up" aria-label="Move question ${i + 1} up"${i ? '' : ' disabled'}>↑</button><button data-do="down" aria-label="Move question ${i + 1} down"${i < edit.qs.length - 1 ? '' : ' disabled'}>↓</button><button data-do="dup">Copy</button><button class="danger" data-do="cut">Delete</button></div>
         <input data-f="q" maxlength="220" aria-label="Question ${i + 1}" placeholder="Type the question" dir="auto" value="${esc(q.q)}">
         ${q.img ? `<div class="row">${pic(q)}<button data-do="nopic">Remove picture</button></div>` : ''}${q.opts.map((o, j) => `<div class="opt"><button class="tick a${j}" data-do="tick" data-j="${j}" aria-pressed="${q.ok.includes(j)}" aria-label="Answer ${LETTER[j]} is right">${mark(j)} ${q.ok.includes(j) ? 'Right' : LETTER[j]}</button><input data-f="o" data-j="${j}" maxlength="90" aria-label="Answer ${LETTER[j]}" placeholder="Answer ${LETTER[j]}" dir="auto" value="${esc(o)}"></div>`).join('')}
-        <div class="row"><label class="grow">Time to answer<select data-f="t">${[10, 20, 30, 60, 90].map((t) => `<option value="${t}"${t === q.t ? ' selected' : ''}>${t} seconds</option>`).join('')}</select></label>${q.opts.length < 4 ? '<button data-do="more">Add an answer</button>' : ''}${q.opts.length > 2 ? '<button data-do="less">Remove last answer</button>' : ''}<button data-do="tf">True or false</button></div></section>`).join('')}
+        <div class="row"><label class="grow">Time to answer<select data-f="t">${[10, 20, 30, 60, 90].map((t) => `<option value="${t}"${t === q.t ? ' selected' : ''}>${t} seconds</option>`).join('')}</select></label>${q.opts.length < 4 ? '<button data-do="more">Add an answer</button>' : ''}${q.opts.length > 2 ? '<button data-do="less">Remove last answer</button>' : ''}<button data-do="tf">True or false</button></div><label class="tog">Double points<input type="checkbox" data-f="x2"${q.x2 ? ' checked' : ''}></label></section>`).join('')}
       <div class="row" style="margin-top:16px"><button class="go" data-do="add"${edit.qs.length >= 60 ? ' disabled' : ''}>Add question</button></div>
-      <details class="sheet" style="margin-top:16px"><summary>Paste many questions at once</summary><p>One question, then its answers on the lines below. Put a * before each right answer, and leave an empty line between questions.</p><pre>Which planet is known as the red planet?\nVenus\n*Mars\nJupiter</pre><textarea id="paste" aria-label="Questions to add"></textarea><p class="err" id="pasteErr" role="alert"></p><div class="row"><button data-do="paste">Add these questions</button><button data-do="astext">Copy this quiz as text</button></div></details></div>`;
+      <details class="sheet" style="margin-top:16px"><summary>Paste many questions at once</summary><p>One question, then its answers on the lines below. Put a * before each right answer, [double] before a question worth double points, and leave an empty line between questions.</p><pre>Which planet is known as the red planet?\nVenus\n*Mars\nJupiter</pre><textarea id="paste" aria-label="Questions to add"></textarea><p class="err" id="pasteErr" role="alert"></p><div class="row"><button data-do="paste">Add these questions</button><button data-do="astext">Copy this quiz as text</button></div></details></div>`;
     saveNote();
   }
   function saveNote() { const s = $('saved'); if (!s) return; const p = problem(edit); s.textContent = (saveNo > savedNo ? 'Saving…' : saveNo ? 'Saved. ' : '') + (saveNo > savedNo ? '' : p); s.className = 'grow' + (p && saveNo <= savedNo ? ' warn' : ''); }
@@ -89,7 +89,8 @@
       const n = out.length + 1, o = l.slice(1);
       if (o.length < 2 || o.length > 4) throw `Question ${n} needs 2 to 4 answers, and it has ${o.length}.`;
       const ok = o.flatMap((x, i) => (x[0] === '*' ? [i] : [])); if (!ok.length) throw `Question ${n} has no * in front of a right answer.`;
-      out.push({ q: l[0].slice(0, 220), opts: o.map((x) => x.replace(/^\*\s*/, '').slice(0, 90)), ok, t: 20 });
+      const x2 = /^\[double\]\s*/i.test(l[0]) && l[0].replace(/^\[double\]\s*/i, '') ? 1 : 0; if (x2) l[0] = l[0].replace(/^\[double\]\s*/i, '');
+      out.push({ ...(x2 ? { x2 } : {}), q: l[0].slice(0, 220), opts: o.map((x) => x.replace(/^\*\s*/, '').slice(0, 90)), ok, t: 20 });
     }
     if (!out.length) throw 'Paste some questions first.';
     if (out.length + edit.qs.length > 60) throw 'A quiz can hold 60 questions.';
@@ -107,15 +108,16 @@
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const knock = () => !g.waiting.length ? '' : `<div class="knock"><b class="grow">${plural(g.waiting.length, 'person').replace('persons', 'people')} waiting to come in</b><button class="go" data-do="all">Let everyone in</button><div class="names">${g.waiting.map((p) => `<span>${esc(p.n)}<button class="go" data-do="admit" data-id="${p.id}" aria-label="Let ${esc(p.n)} in">Let in</button><button data-do="remove" data-id="${p.id}" aria-label="Turn ${esc(p.n)} away">No</button></span>`).join('')}</div></div>`;
   const flock = () => g.players.length ? [...g.players].sort((a, b) => a.no - b.no).map((p) => `<figure${p.on ? '' : ' style="opacity:.45"'}>${kite(p.no)}<figcaption>${esc(p.n)}</figcaption></figure>`).join('') : '<p class="sub">Kites appear here as you let people in.</p>';
+  const dbl = (q) => (q.x2 ? '<b class="dbl">Double points</b>' : '');
   const long = (s, n) => ([...s].length > n ? ' long' : '');
   const pic = (q, show) => { const p = (show && q.full) || q.img; return p ? `<img class="${picCls(p)}" src="${picSrc(p)}" alt="Picture for this question">` : ''; };
   function stage() {
     const q = g.q;
     if (g.phase === 'lobby') return `<div class="lobby"><div class="ticket">${qr(joinUrl())}<p>Point your phone's camera here, or go to</p><p class="url">${esc(shown)}</p><p>and type this code</p><p class="code">${g.code.slice(0, 3)} ${g.code.slice(3)}</p></div><div class="sky"><h1 class="event">${EVENT}</h1><h2 class="topic" dir="auto">${esc(g.title)}</h2><p class="sub" id="sub"></p><div class="flock" id="flock"></div><div id="knock"></div></div></div>`;
-    if (g.phase === 'ready') return `${g.qi ? '' : `<div class="intro" id="intro"><h1 class="event">${EVENT}</h1><h2 dir="auto">${esc(g.title)}</h2></div>`}<div class="stage"><p class="meta">Question ${g.qi + 1} of ${g.total}</p><div class="ask" style="margin-top:.6em"><h1 dir="auto" class="${long(q.q, 90)}">${esc(q.q)}</h1></div>${q.img ? `<div class="alone">${pic(q)}</div>` : ''}</div>`;
+    if (g.phase === 'ready') return `${g.qi ? '' : `<div class="intro" id="intro"><h1 class="event">${EVENT}</h1><h2 dir="auto">${esc(g.title)}</h2></div>`}<div class="stage"><p class="meta"><span>Question ${g.qi + 1} of ${g.total}</span></p>${q.x2 ? `<p class="big2">${dbl(q)}</p>` : ''}<div class="ask" style="margin-top:.6em"><h1 dir="auto" class="${long(q.q, 90)}">${esc(q.q)}</h1></div>${q.img ? `<div class="alone">${pic(q)}</div>` : ''}</div>`;
     if (g.phase === 'question' || g.phase === 'reveal') {
       const show = g.phase === 'reveal';
-      return `<p class="meta"><span>Question ${g.qi + 1} of ${g.total}</span><span id="got"></span></p><div class="stage"><div class="ask"><h1 dir="auto" class="${long(q.q, 90)}">${esc(q.q)}</h1>${show ? '' : '<div class="count" id="count" role="timer"></div>'}</div>
+      return `<p class="meta"><span>Question ${g.qi + 1} of ${g.total}</span>${dbl(q)}<span id="got"></span></p><div class="stage"><div class="ask"><h1 dir="auto" class="${long(q.q, 90)}">${esc(q.q)}</h1>${show ? '' : '<div class="count" id="count" role="timer"></div>'}</div>
         ${q.img ? `<div class="split">${pic(q, show)}` : ''}<div class="grid">${q.opts.map((o, i) => `<div class="ans a${i}${long(o, 34)}${show ? (q.ok.includes(i) ? ' yes' : ' no') : ''}">${mark(i)}<b>${LETTER[i]}</b><span dir="auto">${esc(o)}</span>${show ? `<b class="tally" aria-label="${plural(q.tally[i], 'answer')}">${q.tally[i]}</b>` : ''}</div>`).join('')}</div>${q.img ? '</div>' : ''}</div>`;
     }
     if (g.phase === 'board') return `<div class="scores"><h1>Scores after question ${g.done}</h1>${g.players.slice(0, 5).map((p) => `<div class="score"><span>${p.r}</span>${kite(p.no)}<span class="nm">${esc(p.n)}</span><span class="up">${p.up ? '+' + p.up.toLocaleString() : ''}</span><span>${p.s.toLocaleString()}</span></div>`).join('')}</div>`;
@@ -134,7 +136,7 @@
     }
     mode(true);
     const key = g.phase + g.qi + g.code;
-    if (key !== drawn) { drawn = key; app.innerHTML = stage(); scrollTo(0, 0); seenTick = 0; if (g.phase === 'question' && g.q.full) new Image().src = picSrc(g.q.full); if (g.phase === 'reveal') window.scene?.burst(90); if ($('intro')) { window.scene?.burst(120); setTimeout(() => $('intro')?.remove(), INTRO_MS - 300); } if (g.phase === 'podium') cheer(5); }
+    if (key !== drawn) { drawn = key; app.innerHTML = stage(); scrollTo(0, 0); seenTick = 0; if (g.phase === 'question' && g.q.full) new Image().src = picSrc(g.q.full); if (g.phase === 'reveal') window.scene?.burst(90); if (g.phase === 'ready' && g.q.x2) window.scene?.burst(120); if ($('intro')) { window.scene?.burst(120); setTimeout(() => $('intro')?.remove(), INTRO_MS - 300); } if (g.phase === 'podium') cheer(5); }
     if (g.phase === 'lobby') {
       $('flock').innerHTML = flock(); $('flock').classList.toggle('many', g.players.length > 24);
       $('knock').innerHTML = knock();
@@ -175,12 +177,12 @@
       case 'dup': if (edit.qs.length < 60) { edit.qs.splice(qi + 1, 0, structuredCloneSafe(q)); changed(true); } return;
       case 'cut': if (!q.q && !q.opts.some(Boolean) || confirm(`Delete question ${qi + 1}?`)) { edit.qs.splice(qi, 1); changed(true); } return;
       case 'tick': { const j = +d.j; q.ok = q.ok.includes(j) ? q.ok.filter((x) => x !== j) : [...q.ok, j].sort(); return changed(true); }
-      case 'nopic': if (confirm('Remove the picture from this question?')) { delete q.img; changed(true); } return;
+      case 'nopic': if (confirm('Remove the picture from this question?')) { delete q.img; delete q.full; changed(true); } return;
       case 'more': q.opts.push(''); return changed(true);
       case 'less': q.opts.pop(); q.ok = q.ok.filter((x) => x < q.opts.length); return changed(true);
       case 'tf': if (q.opts.some(Boolean) && !confirm('Replace these answers with True and False?')) return; q.opts = ['True', 'False']; q.ok = []; return changed(true);
       case 'paste': try { edit.qs = [...edit.qs.filter((x) => x.q || x.opts.some(Boolean)), ...parse($('paste').value)]; changed(true); } catch (e) { if (typeof e !== 'string') throw e; $('pasteErr').textContent = e; } return;
-      case 'astext': { const t = edit.qs.map((x) => [x.q, ...x.opts.map((o, i) => (x.ok.includes(i) ? '*' : '') + o)].join('\n')).join('\n\n'); $('paste').value = t; $('paste').select(); try { await navigator.clipboard.writeText(t); toast('Copied. Paste it into a new quiz on the other device.'); } catch { toast('Select the text and copy it.'); } return; }
+      case 'astext': { const t = edit.qs.map((x) => [(x.x2 ? '[double] ' : '') + x.q, ...x.opts.map((o, i) => (x.ok.includes(i) ? '*' : '') + o)].join('\n')).join('\n\n'); $('paste').value = t; $('paste').select(); try { await navigator.clipboard.writeText(t); toast('Copied. Paste it into a new quiz on the other device.'); } catch { toast('Select the text and copy it.'); } return; }
       case 'next': return next();
       case 'all': return send({ t: 'admit', all: true });
       case 'admit': return send({ t: 'admit', id: d.id });
@@ -197,7 +199,7 @@
   document.addEventListener('change', (e) => { const s = e.target.dataset?.set; if (s && g) send({ t: s, on: e.target.checked }); });
   app.addEventListener('input', (e) => {
     if (!edit) return; const t = e.target, q = edit.qs[+t.closest('[data-q]')?.dataset.q];
-    if (t.id === 'title') edit.title = t.value; else if (t.dataset.f === 'q') q.q = t.value; else if (t.dataset.f === 'o') q.opts[+t.dataset.j] = t.value; else if (t.dataset.f === 't') q.t = +t.value; else return;
+    if (t.id === 'title') edit.title = t.value; else if (t.dataset.f === 'q') q.q = t.value; else if (t.dataset.f === 'o') q.opts[+t.dataset.j] = t.value; else if (t.dataset.f === 't') q.t = +t.value; else if (t.dataset.f === 'x2') { if (t.checked) q.x2 = 1; else delete q.x2; } else return;
     changed();
   });
   document.addEventListener('keydown', (e) => { if (g && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'PageDown') && !e.target.closest?.('button,input,select,textarea') && !e.repeat) { e.preventDefault(); next(); } });
