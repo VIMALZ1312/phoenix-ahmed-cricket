@@ -59,7 +59,7 @@
 
   /* ---------- screens ---------- */
   const mid = (h) => `<div class="mid">${h}</div>`;
-  const head = () => `<div class="top"><span>${esc(st.n)}</span>${st.x2 ? '<b class="dbl">Double points</b>' : ''}<span class="chip">${st.s.toLocaleString()}</span></div>`;
+  const head = () => `<div class="top"><span>${esc(st.n)}</span>${st.x2 && st.phase === 'question' ? '<b class="dbl">Double points</b>' : ''}<span class="chip">${st.s.toLocaleString()}</span></div>`;
   function view() {
     if (!st && me && !joining) return ['find', mid(`<div class="sway">${kite(0, 74)}</div><h1>Finding your game</h1><p>This can take a few seconds. If the TV is off, it carries on when the TV is back.</p><button class="text" id="other">Join a different game</button>`)];
     if (!st) {

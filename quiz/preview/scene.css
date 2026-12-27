@@ -44,5 +44,5 @@ main#app:not(:has(.page,.gate,.lobby,.stage,.scores,.podium)){padding-top:max(38
 .event{color:#ffd98a}.sky h1.event{font-size:calc(var(--u)*4.5)}.mid .event{font-size:22px;font-weight:800;line-height:1.2;text-wrap:balance}
 @media(max-width:760px){.sky h1.event{font-size:30px}}
 .pic.flag,.split .pic.flag,.alone .pic.flag{background:#e6ecf2}.split .pic.flag{object-fit:contain}
-.dbl{background:#ffd166;color:#10263b;border-radius:99px;padding:.15em .8em;font-weight:800;text-shadow:none;white-space:nowrap}.meta{align-items:center}.top .dbl{font-size:15px;padding:5px 12px}.top>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbl{background:#ffd166;color:#10263b;border-radius:99px;padding:.15em .8em;font-weight:800;text-shadow:none;white-space:nowrap}.meta{align-items:center}.meta .dbl{margin:-.15em 0}.top .dbl{font-size:15px;padding:5px 12px}.top>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .big2{text-align:center;margin-top:.3em;font-size:calc(var(--u)*4.6)}.big2 .dbl{display:inline-block;animation:dbl .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes dbl{from{transform:scale(.4);opacity:0}}@media(prefers-reduced-motion:reduce){.big2 .dbl{animation:none}}
