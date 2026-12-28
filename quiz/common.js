@@ -5,8 +5,13 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const EVENT = 'Ohio Grand Christmas Meet Quiz time';   // the title shown when any quiz opens
 // Pictures live in maps/: names that start with m are drawn maps, the rest are flags.
 const picSrc = (p) => `maps/${esc(p)}.${p[0] === 'm' ? 'svg' : 'png'}`, picCls = (p) => (p[0] === 'm' ? 'pic' : 'pic flag');
-// A question, with its last word as letter tiles when it is a jumble.
-const qText = (q, j) => { const m = j && /^(.*) ([A-Z]{3,20})$/.exec(q); return m ? `${esc(m[1])} <span class="jumble" style="--n:${m[2].length}">${[...m[2]].map((c) => `<i>${c}</i>`).join('')}</span>` : esc(q); };
+// A question, with its last word as letter tiles when it is a jumble. A _ is a missing letter; with the answer given, it is filled in.
+const qText = (q, j, ans) => {
+  const m = j && /^(.*) ([A-Z_]{3,20})$/.exec(q); if (!m) return esc(q);
+  const left = [...(ans || '').toUpperCase().replace(/[^A-Z]/g, '')]; for (const c of m[2]) { const i = left.indexOf(c); if (i >= 0) left.splice(i, 1); }
+  const tile = (c) => c !== '_' ? `<i>${c}</i>` : ans && left.length ? `<i class="found">${left.shift()}</i>` : '<i class="gap">_</i>';
+  return `${esc(m[1])} <span class="jumble" style="--n:${m[2].length}">${[...m[2]].map(tile).join('')}</span>`;
+};
 const LETTER = ['A', 'B', 'C', 'D'], SHAPE = ['bird', 'fish', 'star', 'sun'];
 const PATHS = [
   'M2 9c5-3 8-2 10 2 2-4 5-5 10-2-4 1-6 3-7 7l-3 5-3-5C8 12 6 10 2 9z',
