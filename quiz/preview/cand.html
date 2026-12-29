@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Connection check</title><pre id="out">Starting</pre>
+<!-- Preview page only: tries each candidate connection by itself. ?n=messages&gap=ms&only=part,part&loops=N -->
+<script>window.KQ_BACKUPS = [];</script>
+<script src="sign.js?v=1798578537"></script>
+<script src="net.js?v=1798578537"></script>
+<script>
+const A = 'relay.damus.io nos.lol relay.primal.net relay.snort.social relay.nostr.net nostr.data.haus nostr-pub.wellorder.net relay.ditto.pub nostr.azzamo.net bucket.coracle.social fanfares.nostr1.com no.str.cr nostr-01.yakihonne.com nostr.chaima.info nostr.hifish.org nostr.liberty.fans nostr.overmind.lol nostr.sathoarder.com nostrelay.circum.space relay.angor.io relay.dwadziesciajeden.pl relay.fundstr.me relay.guggero.org relay.minibolt.info relay.nostr.com relay.nostrhub.fr relay.notoshi.win relay.wavlake.com soloco.nl yabu.me'.split(' ').map((h) => ({ u: 'wss://' + h, spare: 1 })), M = RELAYS.splice(0), arg = (k, d) => (new RegExp('[?&]' + k + '=([^&]+)').exec(location.search) || [, d])[1];
+const n = +arg('n', 10), gap = +arg('gap', 150), only = arg('only', '').split(',').filter(Boolean), loops = +arg('loops', 1), lines = new Map(), out = document.getElementById('out'), wait = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => performance.now();
+const all = [...M, ...A].filter((c) => !only.length || only.some((o) => c.u.includes(o))), show = (extra = '') => { out.textContent = [...lines].map(([k, v]) => k.padEnd(34) + v).join('\n') + extra; };
+const line = (c) => { RELAYS.push(c); const r = new Relays(); RELAYS.length = 0; return r; };
+(async () => {
+  for (let l = 0; l < loops; l++) await Promise.all(all.map(async (c) => {
+    const name = new URL(c.u).host, t0 = now(), a = line(c), b = line(c), put = (s) => { lines.set(name, (loops > 1 ? (lines.get(name) || '') + ' | ' : '') + s); show(); };   // two separate connections, as a TV and a phone would have
+    while ((!a.up || !b.up) && now() - t0 < 12000) await wait(20);
+    if (!a.up || !b.up) { put('no connection'); a.stop(); b.stop(); return; }
+    const up = now() - t0, topic = 'kiteq/check/' + rnd(8), back = []; b.sub(topic, (o) => back.push(now() - o.t)); await wait(1500);
+    for (let i = 0; i < n; i++) { a.pub(topic, { t: now(), pad: 'x'.repeat(500) }, true); await wait(gap); } await wait(2500); back.sort((x, y) => x - y);
+    put(`${back.length} of ${n} came through, middle ${Math.round(back[back.length >> 1] || 0)} ms, slowest ${Math.round(back.at(-1) || 0)} ms, connected in ${Math.round(up)} ms${a.list[0].why || b.list[0].why ? ', says: ' + String(a.list[0].why || b.list[0].why).slice(0, 80) : ''}`); a.stop(); b.stop();
+  }));
+  show('\nFINISHED');
+})();
+</script>
