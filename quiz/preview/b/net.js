@@ -8,11 +8,7 @@
 // and then says so in its messages (n: 1), so the TV answers it there too.
 'use strict';
 const RELAYS = window.KQ_RELAYS || [
-  { u: 'wss://broker.emqx.io:8084/mqtt' },
-  { u: 'wss://broker.hivemq.com:8884/mqtt' },
-  { u: 'wss://test.mosquitto.org:8081/mqtt' },
   { u: 'wss://mqtt.eclipseprojects.io/mqtt' },
-  { u: 'wss://broker.connectmq.com:8084/mqtt' },
 ];
 const BACKUPS = window.KQ_BACKUPS || (window.KQ_RELAYS ? [] : ['relay.snort.social', 'relay.ditto.pub', 'relay.primal.net', 'relay.nostr.com', 'soloco.nl'].map((h) => ({ u: 'wss://' + h, spare: 1 })));
 const utf = new TextEncoder(), unutf = new TextDecoder();

@@ -1,8 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>Connection check</title><pre id="out">Starting</pre>
 <!-- Preview page only: tries each candidate connection by itself. ?n=messages&gap=ms&only=part,part&loops=N -->
 <script>window.KQ_BACKUPS = [];</script>
-<script src="sign.js?v=1798579059"></script>
-<script src="net.js?v=1798579059"></script>
+<script src="sign.js?v=1798579149"></script>
+<script src="net.js?v=1798579149"></script>
 <script>
 const A = 'relay.damus.io nos.lol relay.primal.net relay.snort.social relay.nostr.net nostr.data.haus nostr-pub.wellorder.net relay.ditto.pub nostr.azzamo.net bucket.coracle.social fanfares.nostr1.com no.str.cr nostr-01.yakihonne.com nostr.chaima.info nostr.hifish.org nostr.liberty.fans nostr.overmind.lol nostr.sathoarder.com nostrelay.circum.space relay.angor.io relay.dwadziesciajeden.pl relay.fundstr.me relay.guggero.org relay.minibolt.info relay.nostr.com relay.nostrhub.fr relay.notoshi.win relay.wavlake.com soloco.nl yabu.me'.split(' ').map((h) => ({ u: 'wss://' + h, spare: 1 })), M = RELAYS.splice(0), arg = (k, d) => (new RegExp('[?&]' + k + '=([^&]+)').exec(location.search) || [, d])[1];
 const n = +arg('n', 10), gap = +arg('gap', 150), only = arg('only', '').split(',').filter(Boolean), loops = +arg('loops', 1), lines = new Map(), out = document.getElementById('out'), wait = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => performance.now();
