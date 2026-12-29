@@ -15,7 +15,7 @@ const RELAYS = window.KQ_RELAYS || [
   { u: 'wss://mqtt.eclipseprojects.io/mqtt' },
   { u: 'wss://broker.connectmq.com:8084/mqtt' },
 ];
-const BACKUPS = window.KQ_BACKUPS || (window.KQ_RELAYS ? [] : [/*SPARES*/].map((h) => ({ u: 'wss://' + h, spare: 1 })));
+const BACKUPS = window.KQ_BACKUPS || (window.KQ_RELAYS ? [] : ['relay.snort.social', 'relay.ditto.pub', 'relay.primal.net', 'relay.nostr.com', 'soloco.nl'].map((h) => ({ u: 'wss://' + h, spare: 1 })));
 const utf = new TextEncoder(), unutf = new TextDecoder();
 const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -153,12 +153,12 @@ async function unseal(key, dir, s) { const b = Uint8Array.from(atob(s), (c) => c
 /* ---------- in order, exactly once, over a lossy channel ---------- */
 class Pipe {
   constructor(tx, rx) { this.tx = tx; this.rx = rx; this.out = []; this.n = 0; this.seen = 0; this.ahead = new Map(); this.at = 0; this.wait = 1200; }
-  send(d) { this.out.push([++this.n, d]); this.flush(); }
+  send(d) { if (!this.out.length) this.since = Date.now(); this.out.push([++this.n, d]); this.flush(); }
   flush() { clearTimeout(this.soon); this.soon = 0; this.at = Date.now(); this.tx({ m: this.out.slice(0, 16), a: this.seen }); }
   tick() { if (this.out.length && Date.now() - this.at > this.wait) { this.wait = Math.min(5000, this.wait * 1.4); this.flush(); } }
   got(f) {
     if (!Array.isArray(f.m)) return;
-    const had = this.out.length; this.out = this.out.filter(([n]) => n > f.a); if (this.out.length < had) this.wait = 1200;
+    const had = this.out.length; this.out = this.out.filter(([n]) => n > f.a); if (this.out.length < had) { this.wait = 1200; this.since = Date.now(); }
     for (const [n, d] of f.m) if (n > this.seen && n < this.seen + 500) this.ahead.set(n, d);
     if (f.m.length || f.h) this.soon ||= setTimeout(() => this.flush(), 40);
     while (this.ahead.has(this.seen + 1)) { const d = this.ahead.get(++this.seen); this.ahead.delete(this.seen); this.rx(d); }
@@ -201,6 +201,8 @@ class PhoneLink {
     const now = Date.now(); if (this.dead) return;
     if (now - (this.ticked || now) > 2500) this.awake = now; this.ticked = now;   // the phone was asleep, so silence proves nothing yet
     if (now - Math.max(this.awake, this.up ? this.heard : this.downAt) > (this.up ? 7000 : 2500)) this.help();
+    if (this.relays.main) this.mainAt = now; else if (this.mainAt && now - Math.max(this.awake, this.mainAt) > 900) this.help();   // every usual relay just went: don't wait for the silence
+    if (this.up && this.pipe.out.length && now - Math.max(this.awake, this.pipe.since) > 1800) this.help();   // an answer that nobody has confirmed
     if (this.up) { this.pipe.tick(); if (now - this.heard > QUIET || (this.asking && now - this.asking > 4000)) return this.lost(); if (now - this.beatAt > BEAT) this.beat(); return; }
     if (now - (this.asked || 0) > 1100) this.ask();
     if (!this.relays.up) this.since = Math.max(this.since, now - 3000);   // no relay yet, so silence proves nothing
