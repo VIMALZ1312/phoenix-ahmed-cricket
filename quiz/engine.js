@@ -72,8 +72,9 @@ class QuizRoom {
       if (!(await s.get('seeded'))) await s.put({ seeded: 1, 'quiz:sample': { id: 'sample', ...SAMPLE, at: Date.now() } });
       const had = (await s.get('library')) || [], now = Date.now(); let i = 0;
       for (const { was, ...z } of LIBRARY) if (!had.includes(z.id)) {
-        const old = was && (await s.get('quiz:' + was.id));   // a newer edition takes the place of the older one, unless the host changed it
-        if (old && old.title === z.title && sum(JSON.stringify(old.qs)) === was.sum) await s.delete('quiz:' + was.id);
+        for (const w of [was || []].flat()) {   // a newer edition takes the place of the older ones, unless the host changed them
+          const old = await s.get('quiz:' + w.id); if (old && old.title === z.title && sum(JSON.stringify(old.qs)) === w.sum) await s.delete('quiz:' + w.id);
+        }
         await s.put('quiz:' + z.id, { ...z, at: now + LIBRARY.length - i++ }); had.push(z.id);
       }
       if (i) await s.put('library', had);
